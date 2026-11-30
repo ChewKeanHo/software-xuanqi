@@ -1,0 +1,63 @@
+# Copyright 2026 The Automaton Project Team (https://doi.org/10.5281/zenodo.23129070)
+#
+# The above unified aliases have one or more actual legal entities listed
+# outside of this document: (1) 'CREATORS.txt' or 'AUTHORS.txt'; and
+# (2) 'CONTRIBUTORS.txt'. They are located usually placed next to this document
+# in their respective project repository. Please refer to them for compiling the
+# complete list accordingly.
+#
+#
+# Zero-Clause BSD
+# ===============
+#
+# Permission to use, copy, modify, and/or distribute this software for
+# any purpose with or without fee is hereby granted.
+#
+# THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL
+# WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES
+# OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE
+# FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY
+# DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+# AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
+# OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+
+
+
+# check XuanQi's health and status
+$null = Write-Host @"
+I: Checking XuanQi's Usability...
+"@
+if (-not (Test-Path -Path ".\.internals\xuanqi\Start.sh.ps1" -PathType Leaf)) {
+	$null = Write-Host @"
+E: Execution Failed (file).
+E: Are You At Repository's Root Directory?
+E: Unable to Proceed.
+E: Bailing Out...
+"@
+	$global:LASTEXITCODE = 1
+	return
+}
+
+
+
+
+foreach ($__task in @(
+	"cli\help",
+	"cli\help\license",
+	"cli\help\version",
+	"cli\license",
+	"cli\version"
+)) {
+	$null = . "${env:AUTOMATON_DIRECTORY_JOBS}\Test\xuanqi\${__task}\start.ps1"
+	if ($LASTEXITCODE -ne 0) {
+		return
+	}
+}
+
+
+
+
+# report status
+$global:LASTEXITCODE = 0
+return

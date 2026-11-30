@@ -25,108 +25,11 @@
 
 
 
-# check XuanQi's health and status
-1>&2 printf -- "%s" "\
-I: Checking XuanQi's Usability...
-"
-if [ ! -x "./.internals/xuanqi/Start.sh.ps1" ]; then
-	1>&2 printf -- "%s" "\
-E: Execution Failed (file).
-E: Are You At Repository's Root Directory?
-E: Unable to Proceed.
-E: Bailing Out...
-"
-	return 1
-fi
-
-
-
-
-1>&2 printf -- "%s" "\
-I: Testing XuanQi's Help API...
-"
-./.internals/xuanqi/Start.sh.ps1 help
+# XuanQi
+. "${AUTOMATON_DIRECTORY_JOBS}/Test/xuanqi/start.sh"
 if [ $? -ne 0 ]; then
-	1>&2 printf -- "%s" "\
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-"
 	return 1
 fi
-
-
-
-
-1>&2 printf -- "%s" "\
-I: Testing XuanQi's License Help API...
-"
-./.internals/xuanqi/Start.sh.ps1 help license
-if [ $? -ne 0 ]; then
-	1>&2 printf -- "%s" "\
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-"
-	return 1
-fi
-
-
-
-
-1>&2 printf -- "%s" "\
-I: Testing XuanQi's Version Help API...
-"
-./.internals/xuanqi/Start.sh.ps1 help version
-if [ $? -ne 0 ]; then
-	1>&2 printf -- "%s" "\
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-"
-	return 1
-fi
-
-
-
-
-1>&2 printf -- "%s" "\
-I: Testing XuanQi's Version API...
-"
-_version="$(./.internals/xuanqi/Start.sh.ps1 version)"
-1>&2 printf -- "%s" "\
-I: Got '${_version}'
-"
-if [ "$_version" = "" ]; then
-	unset _version
-	1>&2 printf -- "%s" "\
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-"
-	return 1
-fi
-
-
-
-
-1>&2 printf -- "%s" "\
-I: Testing XuanQi's License API...
-"
-_license="$(./.internals/xuanqi/Start.sh.ps1 license)"
-1>&2 printf -- "%s" "\
-I: Got '${_license}'
-"
-if [ "$_license" = "" ]; then
-	unset _license
-	1>&2 printf -- "%s" "\
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-"
-	return 1
-fi
-unset _license
 
 
 

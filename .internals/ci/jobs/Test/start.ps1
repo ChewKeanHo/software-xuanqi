@@ -24,113 +24,11 @@
 
 
 
-# check XuanQi's health and status
-$null = Write-Host @"
-I: Checking XuanQi's Usability...
-"@
-if (-not (Test-Path -Path ".\.internals\xuanqi\Start.sh.ps1" -PathType Leaf)) {
-	$null = Write-Host @"
-E: Execution Failed (file).
-E: Are You At Repository's Root Directory?
-E: Unable to Proceed.
-E: Bailing Out...
-"@
-	$global:LASTEXITCODE = 1
-	return
-}
-
-
-
-
-$null = Write-Host @"
-I: Testing XuanQi's Help API...
-"@
-.\.internals\xuanqi\Start.sh.ps1 help
+# XuanQi
+$null = . "${env:AUTOMATON_DIRECTORY_JOBS}\Test\xuanqi\start.ps1"
 if ($LASTEXITCODE -ne 0) {
-	$null = Write-Host @"
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-"@
-	$global:LASTEXITCODE = 1
 	return
 }
-
-
-
-
-$null = Write-Host @"
-I: Testing XuanQi's License Help API...
-"@
-.\.internals\xuanqi\Start.sh.ps1 help license
-if ($LASTEXITCODE -ne 0) {
-	$null = Write-Host @"
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-"@
-	$global:LASTEXITCODE = 1
-	return
-}
-
-
-
-
-$null = Write-Host @"
-I: Testing XuanQi's Version Help API...
-"@
-.\.internals\xuanqi\Start.sh.ps1 help version
-if ($LASTEXITCODE -ne 0) {
-	$null = Write-Host @"
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-"@
-	$global:LASTEXITCODE = 1
-	return
-}
-
-
-
-
-$null = Write-Host @"
-I: Testing XuanQi's Version API...
-"@
-$_version = .\.internals\xuanqi\Start.sh.ps1 version
-$null = Write-Host @"
-I: Got '${_version}'
-"@
-if ([string]::IsNullOrEmpty($_version)) {
-	$null = Write-Host @"
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-"@
-	$global:LASTEXITCODE = 1
-	return
-}
-$null = Remove-Variable -ErrorAction SilentlyContinue -Name _version
-
-
-
-
-$null = Write-Host @"
-I: Testing XuanQi's License API...
-"@
-$_license = .\.internals\xuanqi\Start.sh.ps1 license
-$null = Write-Host @"
-I: Got '${_license}'
-"@
-if ([string]::IsNullOrEmpty($_license)) {
-	$null = Write-Host @"
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-"@
-	$global:LASTEXITCODE = 1
-	return
-}
-$null = Remove-Variable -ErrorAction SilentlyContinue -Name _license
 
 
 

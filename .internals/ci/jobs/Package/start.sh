@@ -54,343 +54,58 @@ VERSION="${VERSION%"
 
 
 
-# checking dependencies
-for ____command in "tar" "zip" "gpg" "rm" "sync" "mkdir" "cp" "git"; do
-	1>&2 printf -- "%s" "\
-I: Checking '${____command}' Dependency Now...
-"
-	command -v "$____command" > /dev/null 2> /dev/null
-	if [ $? -ne 0 ]; then
-		1>&2 printf -- "%s" "\
-E: '${____command}' = MISSING
-E: Unable to Proceed.
-E: Bailing Out...
-
-"
-		return 1
-	else
-		1>&2 printf -- "%s" "\
-I: '${____command}' = OK
-"
-	fi
-done
-
-
-
-
-# checking GPG key availability
-1>&2 printf -- "%s" "\
-I: Checking GPG Signing Key...
-"
-____can_gpg=true
-gpg --list-secret-keys "$GPG_ID" > /dev/null 2> /dev/null
+. "${AUTOMATON_DIRECTORY_JOBS}/Package/check_dependencies/start.sh"
 if [ $? -ne 0 ]; then
-	1>&2 printf -- "%s" "\
-I: GPG Signing Is Not Possible.
-"
-	____can_gpg=false
-fi
-
-
-
-
-# remove existing output directories
-for ____item in "$PROJECT_DIRECTORY_BIN" \
-"$PROJECT_DIRECTORY_SRC" \
-"$PROJECT_DIRECTORY_LIB" \
-"$PROJECT_DIRECTORY_DOC" \
-"$PROJECT_DIRECTORY_TMP" \
-"$PROJECT_DIRECTORY_PKG" \
-; do
-	1>&2 printf -- "%s" "\
-I: Purging '${____item}' now...
-"
-	rm -rf "$____item" > /dev/null 2> /dev/null
-	if [ $? -ne 0 ]; then
-		1>&2 printf -- "%s" "\
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-
-"
-		return 1
-	fi
-
-	sync "${____item%/*}" > /dev/null 2> /dev/null
-	if [ $? -ne 0 ]; then
-		sync > /dev/null 2> /dev/null
-	fi
-
-	1>&2 printf -- "%s" "\
-I: Re-Creating '${____item}' now...
-"
-	mkdir -p "$____item" > /dev/null 2> /dev/null
-	if [ $? -ne 0 ]; then
-		1>&2 printf -- "%s" "\
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-
-"
-		return 1
-	fi
-done
-
-
-
-
-# package the source file now
-while IFS="" read -r ____line || [ -n "$____line" ]; do
-	if [ "$____line" = "" ]; then
-		continue
-	fi
-
-	## packing goodies
-1>&2 printf -- "%s" "\
-I: Packing '${____line%%"|::|"*}' to '${____line##*"|::|"}' ...
-"
-	cp -r "${____line%%"|::|"*}" "${____line##*"|::|"}"
-	if [ $? -ne 0 ]; then
-		1>&2 printf -- "%s" "\
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-
-"
-		return 1
-	fi
-done<<EOF
-${PROJECT_DIRECTORY_INTERNAL}/xuanqi|::|${PROJECT_DIRECTORY_SRC%/*}
-${PROJECT_DIRECTORY_INTERNAL}/xuanqi|::|${PROJECT_DIRECTORY_LIB%/*}
-${PROJECT_DIRECTORY_INTERNAL}/xuanqi|::|${PROJECT_DIRECTORY_TMP}
-${PROJECT_DIRECTORY_ROOT}/.github/workflows/git-push.yml|::|${PROJECT_DIRECTORY_TMP}/github-ci.yml
-${PROJECT_DIRECTORY_ROOT}/.gitlab/ci.yml|::|${PROJECT_DIRECTORY_TMP}/gitlab-ci.yml
-${PROJECT_DIRECTORY_INTERNAL}/xuanqi/entities/i18n/help|::|${PROJECT_DIRECTORY_DOC}
-${PROJECT_DIRECTORY_INTERNAL}/xuanqi/Start.sh.ps1|::|${PROJECT_DIRECTORY_BIN}/chewkeanho-xuanqi
-${PROJECT_DIRECTORY_INTERNAL}/xuanqi/Start.sh.ps1|::|${PROJECT_DIRECTORY_BIN}/chewkeanho-xuanqi.ps1
-EOF
-
-
-
-
-# organize payloads properly
-	1>&2 printf -- "%s" "\
-I: Re-Organizing '${PROJECT_DIRECTORY_TMP}/xuanqi'...
-"
-mkdir -p "${PROJECT_DIRECTORY_TMP}/internals"
-if [ $? -ne 0 ]; then
-	1>&2 printf -- "%s" "\
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-
-"
-	return 1
-fi
-
-
-mv "${PROJECT_DIRECTORY_TMP}/xuanqi" "${PROJECT_DIRECTORY_TMP}/internals/."
-if [ $? -ne 0 ]; then
-	1>&2 printf -- "%s" "\
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-
-"
-	return 1
-fi
-
-
-mkdir -p "${PROJECT_DIRECTORY_TMP}/internals/ci"
-if [ $? -ne 0 ]; then
-	1>&2 printf -- "%s" "\
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-
-"
 	return 1
 fi
 
 
 
 
-# setup binary package
-1>&2 printf -- "%s" "\
-I: Configuring '${PROJECT_DIRECTORY_BIN}'...
-"
-for ____item in "${PROJECT_DIRECTORY_BIN}/"*; do
-	if [ ! -e "$____item" ]; then
-		continue
-	fi
-
-	case "${____item##*/}" in
-	*.ps1)
-		chmod -x "$____item"
-		;;
-	*)
-		chmod +x "$____item"
-		;;
-	esac
-done
-
-
-
-
-# package the documentation now
-for ____item in \
-"${PROJECT_DIRECTORY_ROOT}/AI_DECREES.md" \
-"${PROJECT_DIRECTORY_ROOT}/CHANGELOG.md" \
-"${PROJECT_DIRECTORY_ROOT}/CITATION.cff" \
-"${PROJECT_DIRECTORY_ROOT}/CONTRIBUTORS.txt" \
-"${PROJECT_DIRECTORY_ROOT}/CREATORS.txt" \
-"${PROJECT_DIRECTORY_ROOT}/LICENSE.txt" \
-"${PROJECT_DIRECTORY_ROOT}/README.md" \
-"${PROJECT_DIRECTORY_ROOT}/REFERENCES.md" \
-"${PROJECT_DIRECTORY_ROOT}/SECURITY.md" \
-; do
-	if [ ! -f "$____item" ]; then
-		1>&2 printf -- "%s" "\
-E: Missing Documentation Source: '${____item}'
-E: Unable to Proceed.
-E: Bailing Out...
-
-"
-		return 1
-	fi
-
-	## filter all trademark banner off downstream
-1>&2 printf -- "%s" "\
-I: Packing '${____item}'...
-"
-	while IFS="" read -r ____line || [ -n "$____line" ]; do
-		if [ ! "${____line%%".internals/trademarks/banner_1200x100.svg"*}" = "$____line" ]; then
-			continue
-		fi
-
-		____filename="${____item##*/}"
-		____filename_only="${____filename%%.*}"
-		____file_extension="${____filename#*.}"
-		____item="${____item##*"$PROJECT_DIRECTORY_ROOT"}"
-		____item="${____item%"/"}"
-
-		for ____dest in \
-		"${PROJECT_DIRECTORY_TMP%/}/${____item}" \
-		"${PROJECT_DIRECTORY_DOC%/}/${____item}" \
-		"${PROJECT_DIRECTORY_PKG%/}/${____filename_only}_${VERSION}.${____file_extension}"; do
-			printf -- "%s\n" "$____line" >> "$____dest"
-			if [ $? -ne 0 ]; then
-			1>&2 printf -- "%s" "\
-E: Failed to Package: '${PROJECT_DIRECTORY_ROOT}/${____item}'
-E: Unable to Proceed.
-E: Bailing Out...
-
-"
-				return 1
-			fi
-		done
-	done < "$____item"
-done
-
-
-
-
-# archive now
-____pwd="$PWD"
-cd "$PROJECT_DIRECTORY_TMP"
-for ____item in \
-"${PACKAGE_NAME}_${VERSION}_linux_all.tar.xz" \
-"${PACKAGE_NAME}_${VERSION}_linux_all.tar.gz" \
-"${PACKAGE_NAME}_${VERSION}_freebsd_all.tar.xz" \
-"${PACKAGE_NAME}_${VERSION}_freebsd_all.tar.gz" \
-"${PACKAGE_NAME}_${VERSION}_windows_all.zip" \
-; do
-	1>&2 printf -- "%s" "\
-I: Archiving '${____item}'...
-"
-	case "$____item" in
-	*".tar.xz")
-		tar -cvJf "${PROJECT_DIRECTORY_PKG}/${____item}" *
-		;;
-	*".tar.gz")
-		tar -cvzf "${PROJECT_DIRECTORY_PKG}/${____item}" *
-		;;
-	*".zip")
-		zip -9 -r "${PROJECT_DIRECTORY_PKG}/${____item}" .
-		;;
-	*)
-		;;
-	esac
-
-	if [ $? -ne 0 ]; then
-		cd "$____pwd"
-		1>&2 printf -- "%s" "\
-E: Failed To Archive: './pkg/${____item}'
-E: Unable to Proceed.
-E: Bailing Out...
-
-"
-
-		return 1
-	fi
-done
-cd "$____pwd"
-
-
-
-
-# cryptographically sign each payload
-if [ "$____can_gpg" = "true" ]; then
-	## signing artifacts
-	for ____item in "${PROJECT_DIRECTORY_PKG}/"*; do
-		if [ ! -e "$____item" ]; then
-			continue
-		fi
-
-		### gpg-sign artifact item
-		1>&2 printf -- "%s" "\
-I: GPG-Signing '${____item}'...
-"
-		gpg --armor --local-user "$GPG_ID" --detach-sign "$____item"
-		if [ $? -ne 0 ]; then
-			1>&2 printf -- "%s" "\
-E: Execution Failed.
-E: Failed To GPG Sign: '${____item}'
-E: Unable to Proceed.
-E: Bailing Out...
-
-"
-			return 1
-		fi
-	done
-
-
-	## export public key
-	### !!! IMPORTANT !!!
-	###	* DO NOT '--armor' it. Verify cannot work on armored keyring.
-	1>&2 printf -- "%s" "\
-I: Exporting GPG Public Key to '${PROJECT_DIRECTORY_PKG}/public-key.gpg'...
-"
-	gpg --output "${PROJECT_DIRECTORY_PKG}/public-key.gpg" \
-		--export "$GPG_ID"
-	if [ $? -ne 0 ]; then
-		1>&2 printf -- "%s" "\
-E: Execution Failed.
-E: Unable to Proceed.
-E: Bailing Out...
-
-"
-		return 1
-	fi
+. "${AUTOMATON_DIRECTORY_JOBS}/Package/check_gpg/start.sh"
+if [ $? -ne 0 ]; then
+	return 1
 fi
 
 
 
 
-# clean up
-1>&2 printf -- "%s" "\
-I: Cleaning Up...
-"
+. "${AUTOMATON_DIRECTORY_JOBS}/Package/clean_up/start.sh"
+if [ $? -ne 0 ]; then
+	return 1
+fi
+
+
+
+
+. "${AUTOMATON_DIRECTORY_JOBS}/Package/assemble_package/start.sh"
+if [ $? -ne 0 ]; then
+	return 1
+fi
+
+
+
+
+. "${AUTOMATON_DIRECTORY_JOBS}/Package/assemble_documentation/start.sh"
+if [ $? -ne 0 ]; then
+	return 1
+fi
+
+
+
+
+. "${AUTOMATON_DIRECTORY_JOBS}/Package/archive/start.sh"
+if [ $? -ne 0 ]; then
+	return 1
+fi
+
+
+
+
+. "${AUTOMATON_DIRECTORY_JOBS}/Package/gpg_sign/start.sh"
+if [ $? -ne 0 ]; then
+	return 1
+fi
 
 
 

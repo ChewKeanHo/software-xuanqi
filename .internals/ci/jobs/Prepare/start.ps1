@@ -24,60 +24,18 @@
 
 
 
-# check Automaton's health and status
-$null = Write-Host @"
-I: Checking Automaton's Usability...
-"@
-if (-not (Test-Path -Path ".\.internals\automaton\Start.sh.ps1" -PathType Leaf)) {
-	$null = Write-Host @"
-E: Execution Failed (file).
-E: Are You At Repository's Root Directory?
-E: Unable to Proceed.
-E: Bailing Out...
-"@
-	$global:LASTEXITCODE = 1
-	return
-}
-
-
-.\.internals\automaton\Start.sh.ps1 help
-if (($LASTEXITCODE -ne 0) -or ($global:LASTEXITCODE -ne 0)) {
-	$null = Write-Host @"
-E: Execution Failed (help).
-E: Unable to Proceed.
-E: Bailing Out...
-"@
-	$global:LASTEXITCODE = 1
+# Automaton
+$null = . "${env:AUTOMATON_DIRECTORY_JOBS}\Prepare\automaton\start.ps1"
+if ($LASTEXITCODE -ne 0) {
 	return
 }
 
 
 
 
-# check XuanQi's health and status
-$null = Write-Host @"
-I: Checking XuanQi's Usability...
-"@
-if (-not (Test-Path -Path ".\.internals\xuanqi\Start.sh.ps1" -PathType Leaf)) {
-	$null = Write-Host @"
-E: Execution Failed (file).
-E: Are You At Repository's Root Directory?
-E: Unable to Proceed.
-E: Bailing Out...
-"@
-	$global:LASTEXITCODE = 1
-	return
-}
-
-
-.\.internals\xuanqi\Start.sh.ps1 help
-if (($LASTEXITCODE -ne 0) -or ($global:LASTEXITCODE -ne 0)) {
-	$null = Write-Host @"
-E: Execution Failed (help).
-E: Unable to Proceed.
-E: Bailing Out...
-"@
-	$global:LASTEXITCODE = 1
+# XuanQi
+$null = . "${env:AUTOMATON_DIRECTORY_JOBS}\Prepare\xuanqi\start.ps1"
+if ($LASTEXITCODE -ne 0) {
 	return
 }
 
