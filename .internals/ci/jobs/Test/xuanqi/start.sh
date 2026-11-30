@@ -44,6 +44,15 @@ fi
 
 for __task in \
 "cli/help" \
+"cli/help/config" \
+"cli/help/config/XUANQI_COLOR_MODE" \
+"cli/help/config/XUANQI_DIRECTORY_BLUEPRINT" \
+"cli/help/config/XUANQI_DIRECTORY_PROJECT" \
+"cli/help/config/XUANQI_DIRECTORY_PWD" \
+"cli/help/config/XUANQI_DIRECTORY_ROOT" \
+"cli/help/config/XUANQI_LANG" \
+"cli/help/config/XUANQI_LICENSE" \
+"cli/help/config/XUANQI_VERSION" \
 "cli/help/license" \
 "cli/help/version" \
 "cli/license" \

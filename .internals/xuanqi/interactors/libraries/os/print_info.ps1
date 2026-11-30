@@ -61,7 +61,7 @@ function XUANQI_interactors_libraries_os_print_info {
 
 	# validate inputs
 	$_____runtime_x_retnirp_color = $false
-	switch -Regex ($____color) {
+	switch -Regex -CaseSensitive ($____color) {
 	'^$' {
 		break
 	} '[^0-9]' {
@@ -79,8 +79,8 @@ function XUANQI_interactors_libraries_os_print_info {
 			$($____content -replace '\n$', '' -split '\r?\n')
 	) {
 		if ($_____runtime_x_retnirp_color -eq $true) {
-			$null = Write-Host -ForegroundColor cyan @"
-I: ${_____runtime_x_retnirp_line}
+			$null = Write-Host @"
+$([char] 27)[1;36mI: ${_____runtime_x_retnirp_line}$([char] 27)[0m
 "@
 		} else {
 			$null = Write-Host @"
