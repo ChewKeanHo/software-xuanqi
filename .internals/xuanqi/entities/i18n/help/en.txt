@@ -24,6 +24,8 @@ _________________________________________________________________________
 
 $ chewkeanho-xuanqi license
 $ chewkeanho-xuanqi help
+$ chewkeanho-xuanqi help config
+$ chewkeanho-xuanqi help config [NAME]
 $ chewkeanho-xuanqi help license
 $ chewkeanho-xuanqi help version
 $ chewkeanho-xuanqi version

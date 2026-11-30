@@ -32,21 +32,21 @@
 # initialize so it **MUST** be failed at all time.
 if ([string]::IsNullOrEmpty(${env:XUANQI_DIRECTORY})) {
 	$null = Write-Host @"
-E: '`$XUANQI_DIRECTORY' -> ?!?!  <- Dev!!!
+E: '`$XUANQI_DIRECTORY' => ?!?!  <- Dev!!!
 
 "@
 	$global:LASTEXITCODE = 1
 	return
 } elseif (-not (${env:XUANQI_DIRECTORY} -match "init\.ps1$")) {
 	$null = Write-Host @"
-'`$XUANQI_DIRECTORY' -> ?!?!  <- Dev!!!
+'`$XUANQI_DIRECTORY' => ?!?!  <- Dev!!!
 
 "@
 	$global:LASTEXITCODE = 1
 	return
 } elseif (-not (Test-Path -PathType Leaf -LiteralPath ${env:XUANQI_DIRECTORY})) {
 	$null = Write-Host @"
-'`$XUANQI_DIRECTORY' -> ?!?!  <- Dev!!!
+'`$XUANQI_DIRECTORY' => ?!?!  <- Dev!!!
 
 "@
 	$global:LASTEXITCODE = 1
@@ -70,7 +70,7 @@ if (-not (Test-Path -PathType Leaf `
 	-LiteralPath "${env:XUANQI_DIRECTORY_ROOT}\interactors\libraries\runtimes\load_modules.ps1" `
 )) {
 	$null = Write-Host @"
-E: 'runtimes\load_modules' -> ?!?!  <- Dev!!!
+E: 'runtimes\load_modules' => ?!?!  <- Dev!!!
 
 "@
 	$global:LASTEXITCODE = 1
@@ -83,7 +83,7 @@ if (-not (Get-Command XUANQI_interactors_libraries_runtimes_load_modules `
 		 -errorAction SilentlyContinue `
 )) {
 	$null = Write-Host @"
-E: 'XUANQI_interactors_libraries_runtimes_load_modules' -> ?!?!  <- Dev!!!
+E: 'XUANQI_interactors_libraries_runtimes_load_modules' => ?!?!  <- Dev!!!
 
 "@
 	$global:LASTEXITCODE = 1
@@ -104,12 +104,12 @@ foreach ($_target in @(
 	if ($global:LASTEXITCODE -ne 0) {
 		if (-not [string]::IsNullOrEmpty($__error)) {
 			$null = Write-Host @"
-E: '${__error}' -> ?!?!  <- Dev!!!
+E: '${__error}' => ?!?!  <- Dev!!!
 
 "@
 		} else {
 			$null = Write-Host @"
-E: '${_target}' -> ?!?!  <- Dev!!!
+E: '${_target}' => ?!?!  <- Dev!!!
 
 "@
 		}
@@ -122,20 +122,6 @@ E: '${_target}' -> ?!?!  <- Dev!!!
 	}
 }
 $null = Remove-Variable -Name _target -ErrorAction SilentlyContinue
-
-
-
-
-# configure console colors
-${env:XUANQI_COLOR_MODE} = XUANQI_interactors_libraries_os_read_terminal_color_mode
-
-
-
-
-# configure app metadata
-${env:XUANQI_VERSION} = XUANQI_interactors_responses_trademarks_get_version
-${env:XUANQI_LICENSE} = XUANQI_interactors_responses_trademarks_get_license
-${env:XUANQI_LANG} = XUANQI_interactors_libraries_os_read_lang
 
 
 
@@ -154,7 +140,7 @@ while ($true) {
 			[System.IO.Path]::GetPathRoot(${env:XUANQI_DIRECTORY_PROJECT})
 	) {
 		$null = XUANQI_interactors_libraries_os_print_error  @"
-'`$XUANQI_DIRECTORY_PROJECT' -> ?!?!  <- Dev!!!
+'`$XUANQI_DIRECTORY_PROJECT' => ?!?!  <- Dev!!!
 
 "@ ${env:XUANQI_COLOR_MODE}
 		$global:LASTEXITCODE = 1
@@ -166,9 +152,121 @@ while ($true) {
 		break
 	}
 
+
 	${env:XUANQI_DIRECTORY_PROJECT} = `
 		Split-Path -Parent ${env:XUANQI_DIRECTORY_PROJECT}
 }
+
+
+
+
+# locate XUANQI_DIRECTORY_BLUEPRINT directory
+if (-not [string]::IsNullOrEmpty(${env:XUANQI_DIRECTORY_BLUEPRINT})) {
+	${env:XUANQI_DIRECTORY_BLUEPRINT} = ${env:XUANQI_DIRECTORY_BLUEPRINT} -replace '\\$'
+} else {
+	${env:XUANQI_DIRECTORY_BLUEPRINT} = Split-Path `
+		-Parent `
+		-Path ${env:XUANQI_DIRECTORY_ROOT}
+	${env:XUANQI_DIRECTORY_BLUEPRINT} = Join-Path `
+		-Path ${env:XUANQI_DIRECTORY_BLUEPRINT} `
+		-ChildPath "blueprints"
+}
+
+
+
+
+# save important variables before parsing configurations
+$__xuanqi_lang = ${env:XUANQI_LANG}
+$__xuanqi_color = ${env:XUANQI_COLOR_MODE}
+
+
+
+
+# parse all configurations
+$__error = . XUANQI_interactors_libraries_encodings_conf_read `
+	"${env:XUANQI_DIRECTORY_BLUEPRINT}/configs" `
+	@"
+XUANQI_DIRECTORY
+XUANQI_DIRECTORY_ROOT
+XUANQI_DIRECTORY_BLUEPRINT
+XUANQI_DIRECTORY_PROJECT
+XUANQI_DIRECTORY_PWD
+XUANQI_LICENSE
+XUANQI_VERSION
+__xuanqi_lang
+__xuanqi_color
+"@
+if ($global:LASTEXITCODE -ne 0) {
+	$null = Write-Host @"
+E: ${__error}
+E:   └── => !!!
+
+"@
+	$null = Remove-Variable `
+		-Name __xuanqi_color `
+		-ErrorAction SilentlyContinue
+	$null = Remove-Variable `
+		-Name __xuanqi_lang `
+		-ErrorAction SilentlyContinue
+	$null = Remove-Variable `
+		-Name __error `
+		-ErrorAction SilentlyContinue
+	$global:LASTEXITCODE = 1
+	return
+}
+$null = Remove-Variable -Name __error -ErrorAction SilentlyContinue
+
+
+
+
+# load important variables after parsing configurations
+if (-not [string]::IsNullOrEmpty($__xuanqi_lang)) {
+	${env:XUANQI_LANG} = $__xuanqi_lang
+}
+$null = Remove-Variable -Name __xuanqi_lang -ErrorAction SilentlyContinue
+
+
+if (-not [string]::IsNullOrEmpty($__xuanqi_color)) {
+	${env:XUANQI_COLOR_MODE} = $__xuanqi_color
+}
+$null = Remove-Variable -Name __xuanqi_color -ErrorAction SilentlyContinue
+
+
+
+
+# configure console colors
+switch -Regex -CaseSensitive (${env:XUANQI_COLOR_MODE}) {
+'^$' {
+	## unassigned
+	${env:XUANQI_COLOR_MODE} = XUANQI_interactors_libraries_os_read_terminal_color_mode
+	break
+} '[^0-9]' {
+	## invalid
+	${env:XUANQI_COLOR_MODE} = XUANQI_interactors_libraries_os_read_terminal_color_mode
+	break
+} default {
+	${env:XUANQI_COLOR_MODE} = XUANQI_interactors_libraries_os_format_terminal_color_mode `
+		${env:XUANQI_COLOR_MODE}
+}}
+
+
+
+
+# configure i18n language
+switch -CaseSensitive (${env:XUANQI_LANG}) {
+"" {
+	${env:XUANQI_LANG} = XUANQI_interactors_libraries_os_read_lang
+} default {
+	${env:XUANQI_LANG} = XUANQI_interactors_libraries_os_format_lang `
+		${env:XUANQI_LANG}
+}}
+
+
+
+
+# configure app metadata
+${env:XUANQI_VERSION} = XUANQI_interactors_responses_trademarks_get_version
+${env:XUANQI_LICENSE} = XUANQI_interactors_responses_trademarks_get_license
 
 
 

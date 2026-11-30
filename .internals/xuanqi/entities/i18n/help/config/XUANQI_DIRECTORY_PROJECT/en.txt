@@ -1,0 +1,47 @@
+# Copyright 2026 The (Holloway) Chew, Kean Ho's XuanQi Project Team (https://doi.org/10.5281/zenodo.24331455)
+#
+# The above unified aliases have one or more actual legal entities listed
+# outside of this document: (1) 'CREATORS.txt' or 'AUTHORS.txt'; and
+# (2) 'CONTRIBUTORS.txt'. They are located usually placed next to this document
+# in their respective project repository. Please refer to them for compiling the
+# complete list accordingly.
+#
+#
+# Zero-Clause BSD
+# ===============
+#
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose with or without fee is hereby granted.
+#
+# THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+# REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+# AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+# INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+# LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+# OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+# PERFORMANCE OF THIS SOFTWARE.
+_________________________________________________________________________
+
+$ chewkeanho-xuanqi help config XUANQI_DIRECTORY_PROJECT
+_________________________________________________________________________
+
+'XUANQI_DIRECTORY_PROJECT'
+
+This variable specifies the full path of the project repository where the
+current XuanQi is operating in.
+
+It is determined during early initialization using:
+	* '.git/' directory location from current directory.
+
+This variable is **NOT CONFIGURABLE**. Any direct declaration will be
+overwritten during initialization. When it is set via configuration file
+(e.g. '${XUANQI_DIRECTORY_BLUEPRINT}/configs/XUANQI_DIRECTORY_PROJECT.conf),
+XuanQi will not run and raise it as error instead.
+
+When XuanQi throws a language-independent error message shown below:
+
+	E: $XUANQI_DIRECTORY_PROJECT' => ?!?!  <- Dev!!!
+
+It means XuanQi is not operable (cannot determine the location) and it
+is XuanQi's internal bug issue. Hence, report it to the XuanQi development
+team for amendment.

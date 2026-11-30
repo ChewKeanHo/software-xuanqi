@@ -1,0 +1,78 @@
+# Copyright 2026 The (Holloway) Chew, Kean Ho's XuanQi Project Team (https://doi.org/10.5281/zenodo.24331455)
+#
+# The above unified aliases have one or more actual legal entities listed
+# outside of this document: (1) 'CREATORS.txt' or 'AUTHORS.txt'; and
+# (2) 'CONTRIBUTORS.txt'. They are located usually placed next to this document
+# in their respective project repository. Please refer to them for compiling the
+# complete list accordingly.
+#
+#
+# Zero-Clause BSD
+# ===============
+#
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose with or without fee is hereby granted.
+#
+# THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+# REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+# AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+# INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+# LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+# OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+# PERFORMANCE OF THIS SOFTWARE.
+_________________________________________________________________________
+
+$ chewkeanho-xuanqi help config XUANQI_DIRECTORY_BLUEPRINT
+_________________________________________________________________________
+
+'XUANQI_DIRECTORY_BLUEPRINT'
+
+This variable configures the relative location of the XuanQi's blueprint
+data directory. This directory contains all local working configurations
+and data directories.
+
+For this version, the blueprint directory contains:
+
+*	cleanup/
+	*	Execution script that performs clean up operation after
+		a run regardless of its 'success' or 'failure' result.
+
+	*	Only run once for all routes.
+*	configs/
+	*	Houses all environment variables in '.conf' writable
+		file.
+
+	*	Recommended to keep 1 variable 1 file for maintenance
+		sainity.
+*	init/
+	*	Execution script that performs initialization operation
+		before any router run.
+
+	*	Only run once for all routes.
+*	routers/[WORK]/[RELATIVE_OUTPUT_PATH]/[FILENAME]/start.{sh,ps1}
+	*	Execution scripts based on [WORK] category. Anything
+		inside maps to the output path with filename. The
+		running scripts are 'start.sh' and 'start.ps1'.
+
+	*	'[WORK]' allows one to execute a specific category of
+		work using:
+			$ chewkeanho-xuanqi run [WORK]
+
+	*	'[RELATIVE_OUTPUT_PATH]/[FILENAME]' is the output path
+		relative to '$XUANQI_DIRECTORY_PROJECT' (root repository).
+		For example, to build 'var/www/index.html' output file,
+		the full path is:
+			routers/[WORK]/var/www/index.html/start.{sh,ps1}
+
+Due to this variable's nature of seeking the local configuration data, it
+can only be configured via:
+
+1. Direct declaration
+	XUANQI_DIRECTORY_BLUEPRINT=./custom/path chewkeanho-xuanqi help
+
+When unspecified, XuanQi uses the default '.internals/blueprints' relative
+to '$XUANQI_DIRECTORY_PWD' (current directory).
+
+When this variable is set via configuration file (e.g.
+'${XUANQI_DIRECTORY_BLUEPRINT}/configs/XUANQI_DIRECTORY_BLUEPRINT.conf),
+XuanQi will not run and raise it as error instead.

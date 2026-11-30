@@ -26,7 +26,11 @@
 
 # execute
 switch -CaseSensitive ($args[1]) {
-"license" {
+"config" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
+} "license" {
 	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\license\start.ps1" @args
 	$global:LASTEXITCODE = 0
 	return
@@ -61,11 +65,14 @@ $(
 
 	## list variables for self-check
 	$null = XUANQI_interactors_libraries_os_print_info @"
-XUANQI_DIRECTORY_PWD:
-${env:XUANQI_DIRECTORY_PWD}
+XUANQI_DIRECTORY_BLUEPRINT:
+${env:XUANQI_DIRECTORY_BLUEPRINT}
 
 XUANQI_DIRECTORY_PROJECT:
 ${env:XUANQI_DIRECTORY_PROJECT}
+
+XUANQI_DIRECTORY_PWD:
+${env:XUANQI_DIRECTORY_PWD}
 
 XUANQI_DIRECTORY_ROOT:
 ${env:XUANQI_DIRECTORY_ROOT}

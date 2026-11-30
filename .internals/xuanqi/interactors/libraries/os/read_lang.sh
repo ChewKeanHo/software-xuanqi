@@ -88,60 +88,15 @@ XUANQI_interactors_libraries_os_read_lang() {
 	____runtime_lang="${____runtime_lang%_POSIX}"
 	____runtime_lang="${____runtime_lang%-POSIX}"
 
-	# process language by pattern - strip country
-	case "$____runtime_lang" in
-	[a-zA-Z][a-zA-Z]_[a-zA-Z][a-zA-Z][a-zA-Z][a-zA-Z]_[a-zA-Z][a-zA-Z]|\
-	*_*_*)
-		# e.g. 'zh_Hans_MY'
-		____runtime_lang="${____runtime_lang%_*}"
-		____runtime_lang="${____runtime_lang%_*}-${____runtime_lang#*_}"
-		;;
-	[a-zA-Z][a-zA-Z]-[a-zA-Z][a-zA-Z][a-zA-Z][a-zA-Z]_[a-zA-Z][a-zA-Z]|\
-	*-*_*)
-		# e.g. 'zh-Hans_MY'
-		____runtime_lang="${____runtime_lang%_*}"
-		;;
-	[a-zA-Z][a-zA-Z]_[a-zA-Z][a-zA-Z]|\
-	*_[A-Z][A-Z])
-		# e.g. 'zh_MY'
-		____runtime_lang="${____runtime_lang%_*}"
-		;;
-	[a-zA-Z][a-zA-Z]_[a-zA-Z][a-zA-Z][a-zA-Z][a-zA-Z]|\
-	*_*)
-		# e.g. 'zh_Hans'
-		____runtime_lang="${____runtime_lang%_*}-${____runtime_lang#*_}"
-		;;
-	[a-zA-Z][a-zA-Z]-[a-zA-Z][a-zA-Z][a-zA-Z][a-zA-Z]-[a-zA-Z][a-zA-Z]|\
-	*-*-*)
-		# e.g. 'zh-Hans-MY'
-		____runtime_lang="${____runtime_lang%-*}"
-		;;
-	[a-zA-Z][a-zA-Z]-[a-zA-Z][a-zA-Z]|\
-	*-[A-Z][A-Z])
-		# e.g. 'zh-MY'
-		____runtime_lang="${____runtime_lang%-*}"
-		;;
-	*-*)
-		# e.g. 'zh-Hans'
-		;;
-	C|POSIX)
-		# e.g. 'C', 'POSIX'
-		____runtime_lang="en"
-		;;
-	"")
-		# e.g. ''
-		____runtime_lang="en"
-		;;
-	*)
-		# e.g. 'zh'
-		;;
-	esac
-
-	printf -- "%s"  "$____runtime_lang"
-	unset ____runtime_lang
+	## process language by pattern - strip country
+	____runtime_lang="$( \
+		XUANQI_interactors_libraries_os_read_lang "$____runtime_lang" \
+	)"
 
 
 	# report status
+	printf -- "%s"  "$____runtime_lang"
+	unset ____runtime_lang
 	return 0
 }
 

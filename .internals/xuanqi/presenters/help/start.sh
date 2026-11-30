@@ -27,6 +27,10 @@
 
 # execute
 case "${2:-}" in
+config)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/start.sh"
+	return $?
+	;;
 license)
 	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/license/start.sh"
 	return $?
@@ -63,11 +67,14 @@ $( \
 
 	## list variables for self-check
 	XUANQI_interactors_libraries_os_print_info "\
-XUANQI_DIRECTORY_PWD:
-${XUANQI_DIRECTORY_PWD}
+XUANQI_DIRECTORY_BLUEPRINT:
+${XUANQI_DIRECTORY_BLUEPRINT}
 
 XUANQI_DIRECTORY_PROJECT:
 ${XUANQI_DIRECTORY_PROJECT}
+
+XUANQI_DIRECTORY_PWD:
+${XUANQI_DIRECTORY_PWD}
 
 XUANQI_DIRECTORY_ROOT:
 ${XUANQI_DIRECTORY_ROOT}

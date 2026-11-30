@@ -102,80 +102,9 @@ function XUANQI_interactors_libraries_os_read_lang {
 	## strip trailing 'POSIX' variant (e.g. macOS 'en_US_POSIX')
 	$____runtime_lang = $____runtime_lang -creplace '[_-]POSIX$', ''
 
-	# process language by pattern - strip country
-	switch -Regex -CaseSensitive ($____runtime_lang) {
-	"^[a-zA-Z][a-zA-Z]_[a-zA-Z][a-zA-Z][a-zA-Z][a-zA-Z]_[a-zA-Z][a-zA-Z]$" {
-		# e.g. 'zh_Hans_MY'
-		$____runtime_lang = $____runtime_lang -creplace '_[^_]*$', ''
-		$____runtime_lang = $____runtime_lang -creplace '_', '-'
-		break
-	} "^.*_.*_.*$" {
-		# e.g. 'zh_Hans_MY'
-		$____runtime_lang = $____runtime_lang -creplace '_[^_]*$', ''
-		$____runtime_lang = $____runtime_lang -creplace '_', '-'
-		break
-	} "^[a-zA-Z][a-zA-Z]-[a-zA-Z][a-zA-Z][a-zA-Z][a-zA-Z]_[a-zA-Z][a-zA-Z]$" {
-		# e.g. 'zh-Hans_MY'
-		$____runtime_lang = $____runtime_lang -creplace '_[^_]*$', ''
-		break
-	} "^.*-.*_.*$" {
-		# e.g. 'zh-Hans_MY'
-		$____runtime_lang = $____runtime_lang -creplace '_[^_]*$', ''
-		break
-	} "^[a-zA-Z][a-zA-Z]_[a-zA-Z][a-zA-Z]$" {
-		# e.g. 'zh_MY'
-		$____runtime_lang = $____runtime_lang -creplace '_[^_]*$', ''
-		break
-	} "^.*_[A-Z][A-Z]$" {
-		# e.g. 'zh_MY'
-		$____runtime_lang = $____runtime_lang -creplace '_[^_]*$', ''
-		break
-	} "^[a-zA-Z][a-zA-Z]_[a-zA-Z][a-zA-Z][a-zA-Z][a-zA-Z]$" {
-		# e.g. 'zh_Hans'
-		$____runtime_lang = $____runtime_lang -creplace '_', '-'
-		break
-	} "^.*_.*$" {
-		# e.g. 'zh_Hans'
-		$____runtime_lang = $____runtime_lang -creplace '_', '-'
-		break
-	} "^[a-zA-Z][a-zA-Z]-[a-zA-Z][a-zA-Z][a-zA-Z][a-zA-Z]-[a-zA-Z][a-zA-Z]$" {
-		# e.g. 'zh-Hans-MY'
-		$____runtime_lang = $____runtime_lang -creplace '-[^-]*$', ''
-		break
-	} "^.*-.*-.*$" {
-		# e.g. 'zh-Hans-MY'
-		$____runtime_lang = $____runtime_lang -creplace '-[^-]*$', ''
-		break
-	} "^[a-zA-Z][a-zA-Z]-[a-zA-Z][a-zA-Z][a-zA-Z][a-zA-Z]$" {
-		# e.g. 'zh-Hans'
-		break
-	} "^[a-zA-Z][a-zA-Z]-[a-zA-Z][a-zA-Z]$" {
-		# e.g. 'zh-MY'
-		$____runtime_lang = $____runtime_lang -creplace '-[^-]*$', ''
-		break
-	} "^.*-[A-Z][A-Z]$" {
-		# e.g. 'zh-MY'
-		$____runtime_lang = $____runtime_lang -creplace '-[^-]*$', ''
-		break
-	} "^.*-.*$" {
-		# e.g. 'zh-Hans'
-		break
-	} "^C$" {
-		# 'C'
-		$____runtime_lang="en"
-		break
-	} "^POSIX$" {
-		# 'POSIX'
-		$____runtime_lang="en"
-		break
-	} "^$" {
-		# ''
-		$____runtime_lang="en"
-		break
-	} default {
-		# e.g. 'zh'
-		break
-	}}
+	## process language by pattern - strip country
+	$____runtime_lang = XUANQI_interactors_libraries_os_format_lang `
+		$____runtime_lang
 
 
 	# report status

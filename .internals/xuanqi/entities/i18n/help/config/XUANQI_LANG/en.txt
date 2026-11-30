@@ -1,0 +1,89 @@
+# Copyright 2026 The (Holloway) Chew, Kean Ho's XuanQi Project Team (https://doi.org/10.5281/zenodo.24331455)
+#
+# The above unified aliases have one or more actual legal entities listed
+# outside of this document: (1) 'CREATORS.txt' or 'AUTHORS.txt'; and
+# (2) 'CONTRIBUTORS.txt'. They are located usually placed next to this document
+# in their respective project repository. Please refer to them for compiling the
+# complete list accordingly.
+#
+#
+# Zero-Clause BSD
+# ===============
+#
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose with or without fee is hereby granted.
+#
+# THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+# REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+# AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+# INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+# LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+# OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+# PERFORMANCE OF THIS SOFTWARE.
+_________________________________________________________________________
+
+$ chewkeanho-xuanqi help config XUANQI_LANG
+_________________________________________________________________________
+
+'XUANQI_LANG'
+
+This variable configures the output language. For consistency, it is
+recommended to be a BCP47 locale code complying to the following
+format:
+		[LANG]{-[SCRIPT]}{_[COUNTRY]}
+where:
+	* [LANG]
+		-	ISO639-SET1|2 language code.
+	* {-[SCRIPT]}
+		-	optional ISO15924-CODE language script with a
+			dash '-' prefix separator and without the
+			'{ }' braces.
+	* {_[COUNTRY]}
+		-	Unused but it is part of the format.
+		-	optional ISO3166-1-A2 country code with an
+			underscore '_' prefix separator and without
+			the '{ }' braces.
+Examples:
+	* 'en'			International English
+	* 'zh-Hans'		International Simplified Chinese
+	* 'zh-Hant'		International Traditional Chinese
+	* 'zh-Hans_US'		United States Simplified Chinese
+	* 'zh-Hant_US'		United States Traditional Chinese
+	* 'zh-Hans_MY'		Malaysia's Simplified Chinese
+	* 'zh-Hant_MY'		Malaysia's Traditional Chinese
+
+In any case of error or unsupported language, the application will
+fallback to using "International English" ('en').
+
+> IMPORTANT NOTE
+>
+> For application's development and maintenances (e.g. license,
+> codes, automation, etc), they are **STRICTLY AND UNILATERALY**
+> "International English" ('en') for the widest reachability without
+> relying on any language translator. Thus, it is also cost reduction
+> purposes.
+
+This variable is configurable via the following channels, in priority,
+fallback pattern:
+
+1. Direct declaration
+	XUANQI_LANG=zh-hans chewkeanho-xuanqi help
+2. Configuration file when available
+	${XUANQI_DIRECTORY_BLUEPRINT}/configs/xuanqi/XUANQI_LANG.conf
+3. OS terminal configurations (automatically detect)
+	3.1.	LANG
+	3.2.	LC_ALL
+	3.3.	LC_CTYPE
+	3.4.	LC_NUMERIC
+	3.5.	LC_TIME
+	3.6.	LC_COLLATE
+	3.7.	LC_MONETARY
+	3.8.	LC_MESSAGES
+	3.9.	LC_PAPER
+	3.10.	LC_NAME
+	3.11.	LC_ADDRESS
+	3.12.	LC_TELEPHONE
+	3.13.	LC_MEASUREMENT
+	3.14.	LC_IDENTIFICATION
+	3.15.	Get-UICulture (PowerShell only)
+	3.16.	Get-Culture (PowerShell only)
