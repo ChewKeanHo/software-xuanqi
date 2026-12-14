@@ -68,8 +68,9 @@ function XUANQI_interactors_responses_trademarks_get_header {
 $(
 	XUANQI_interactors_libraries_encodings_text_read_file_with_license_header `
 		"${env:XUANQI_DIRECTORY_ROOT}\entities\brand\trademark.txt"
+)$(
+$____version_number -replace '\r?\n$', '') | SPDX: $($____license_spdx -replace '\r?\n$', ''
 )
-${____version_number} | SPDX: ${____license_spdx}
 "@
 
 

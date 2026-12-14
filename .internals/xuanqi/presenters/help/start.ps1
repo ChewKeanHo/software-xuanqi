@@ -43,32 +43,22 @@ switch -CaseSensitive ($args[1]) {
 	$global:LASTEXITCODE = 0
 	return
 } default {
-	## trademark header
 	$null = XUANQI_interactors_libraries_os_print_info @"
 $(
+	## trademark header
 	XUANQI_interactors_responses_trademarks_get_header `
 		${env:XUANQI_VERSION} `
 		${env:XUANQI_LICENSE}
 )
-"@ ${env:XUANQI_COLOR_MODE}
-
-
+$(
 	## content by language
 	switch -CaseSensitive (${env:XUANQI_LANG}) {
 	default {
 		# default to 'en'
-		$null = XUANQI_interactors_libraries_os_print_info @"
-$(
-	XUANQI_interactors_libraries_encodings_text_read_file_with_license_header `
-		"${env:XUANQI_DIRECTORY_ROOT}\entities\i18n\help\en.txt"
-)
-
-"@ ${env:XUANQI_COLOR_MODE}
+		XUANQI_interactors_libraries_encodings_text_read_file_with_license_header `
+			"${env:XUANQI_DIRECTORY_ROOT}\entities\i18n\help\en.txt"
 	}}
-
-
-	## list variables for self-check
-	$null = XUANQI_interactors_libraries_os_print_info @"
+)
 XUANQI_DIRECTORY_BLUEPRINT:
 ${env:XUANQI_DIRECTORY_BLUEPRINT}
 

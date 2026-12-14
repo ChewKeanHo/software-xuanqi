@@ -48,7 +48,6 @@ have 'index.html', 'index.json', 'index.xml', etc) for a given routing
 context. There are no limitation for it.
 
 
-
 EXECUTION CONTROL VARIABLES
 
 Each routers should be able to see and operate with the following runtime
@@ -74,7 +73,6 @@ variables:
 Use '$ chewkeanho-xuanqi help config [NAME]' to learn more.
 
 
-
 EXECUTION SEQUENCES
 
 The sequence of executions are as follows:
@@ -89,7 +87,6 @@ The sequence of executions are as follows:
 
 The '${XUANQI_DIRECTORY_BLUEPRINT}/scripts/clean_up/index.{sh,ps1}' will
 only run when no error is occurred for facilitating debugging efforts.
-
 
 
 EXECUTION PARALLELSIM
