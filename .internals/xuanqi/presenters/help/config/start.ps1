@@ -46,12 +46,52 @@ switch -CaseSensitive ($args[2]) {
 	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_DIRECTORY_ROOT\start.ps1" @args
 	$global:LASTEXITCODE = 0
 	return
+} "XUANQI_DIRECTORY_WORKSPACE" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_DIRECTORY_WORKSPACE\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
 } "XUANQI_LANG" {
 	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_LANG\start.ps1" @args
 	$global:LASTEXITCODE = 0
 	return
 } "XUANQI_LICENSE" {
 	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_LICENSE\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
+} "XUANQI_MAX_RECURSION" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_MAX_RECURSION\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
+} "XUANQI_RUN_WAIT_TIME" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_RUN_WAIT_TIME\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
+} "XUANQI_OUTPUT_DIRECTORY" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_OUTPUT_DIRECTORY\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
+} "XUANQI_OUTPUT_FILENAME" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_OUTPUT_FILENAME\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
+} "XUANQI_OUTPUT_FILEPATH" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_OUTPUT_FILEPATH\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
+} "XUANQI_OUTPUT_PATH" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_OUTPUT_PATH\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
+} "XUANQI_OUTPUT_STDERR" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_OUTPUT_STDERR\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
+} "XUANQI_OUTPUT_STDOUT" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_OUTPUT_STDOUT\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
+} "XUANQI_OUTPUT_WORKSPACE" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_OUTPUT_WORKSPACE\start.ps1" @args
 	$global:LASTEXITCODE = 0
 	return
 } "XUANQI_VERSION" {

@@ -1,0 +1,61 @@
+# Copyright 2026 The (Holloway) Chew, Kean Ho's XuanQi Project Team (https://doi.org/10.5281/zenodo.24331455)
+#
+# The above unified aliases have one or more actual legal entities listed
+# outside of this document: (1) 'CREATORS.txt' or 'AUTHORS.txt'; and
+# (2) 'CONTRIBUTORS.txt'. They are located usually placed next to this document
+# in their respective project repository. Please refer to them for compiling the
+# complete list accordingly.
+#
+#
+# Zero-Clause BSD
+# ===============
+#
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose with or without fee is hereby granted.
+#
+# THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+# REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+# AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+# INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+# LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+# OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+# PERFORMANCE OF THIS SOFTWARE.
+_________________________________________________________________________
+
+$ chewkeanho-xuanqi help config XUANQI_OUTPUT_WORKSPACE
+_________________________________________________________________________
+
+'XUANQI_OUTPUT_WORKSPACE'
+
+This variable specifies the absolute path for a workspace directory of a
+running router. It extends the pathing by joining
+'XUANQI_DIRECTORY_WORKSPACE' and 'XUANQI_OUTPUT_PATH'. This is where you
+house your temporary files (e.g. compiled object). There are pre-defined
+files and directories inside so **DO NOT** manage or create conflict with
+them:
+
+* ${XUANQI_OUTPUT_WORKSPACE}/xuanqi-sync-running/
+	*	a parallelism's signal indicating the router is still
+		running in XuanQi. It makes use of UNIX's directory
+		atomic feature for executing all routers in parallel.
+* ${XUANQI_OUTPUT_WORKSPACE}/xuanqi-sync-error/
+	*	a parallelism's signal indicating the router is ended
+		with error in XuanQi. This means the router has
+		completed its execution and reported as error.
+* ${XUANQI_OUTPUT_WORKSPACE}/xuanqi-sync-done/
+	*	a parallelism's signal indicating the router is ended
+		with success in XuanQi. This means the router has
+		completed its execution and reported as successful.
+* ${XUANQI_OUTPUT_WORKSPACE}/STDOUT.log (XUANQI_OUTPUT_STDOUT)
+	*	output from STDOUT of the router. You many read it
+		during run or after completion.
+* ${XUANQI_OUTPUT_WORKSPACE}/STDERR.log (XUANQI_OUTPUT_STDERR)
+	*	output from STDERR of the router. You may read it
+		during run or after completion.
+
+Each router owns its dedicated output workspace directory.
+
+This variable is **NOT CONFIGURABLE**. Any direct declaration will be
+overwritten during run initialization. When it is set via configuration file
+(e.g. '${XUANQI_DIRECTORY_BLUEPRINT}/configs/XUANQI_OUTPUT_WORKSPACE.conf),
+XuanQi will not run and raise it as error instead.

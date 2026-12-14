@@ -27,42 +27,91 @@ _________________________________________________________________________
 
 'XUANQI_DIRECTORY_BLUEPRINT'
 
-This variable configures the relative location of the XuanQi's blueprint
-data directory. This directory contains all local working configurations
-and data directories.
+This variable configures the relative location of the Adaptive Filesystem
+blueprint directory. This directory contains all local working
+configurations and data directories used by various compatible
+applications including XuanQI.
 
-For this version, the blueprint directory contains:
+The blueprint directory contains:
 
-*	cleanup/
-	*	Execution script that performs clean up operation after
-		a run regardless of its 'success' or 'failure' result.
+*	ci/
+	*	Houses all continuous intergration execution scripts.
+	*	Reserved for CI application use.
+	*	Unused by XuanQi.
 
-	*	Only run once for all routes.
 *	configs/
 	*	Houses all environment variables in '.conf' writable
 		file.
-
+	*	Parsed in early-stage initialization.
 	*	Recommended to keep 1 variable 1 file for maintenance
 		sainity.
+
+*	entities/
+	*	Houses all vendors and third-parties libraries.
+	*	Also knowns as 'libraries', 'vendors', '3rdparties', etc
+		in various software frameworks.
+	*	Reserved for user in case anyone attempted to turn the
+		blueprint directory into a full-blown user application.
+
 *	init/
 	*	Execution script that performs initialization operation
 		before any router run.
 
 	*	Only run once for all routes.
-*	routers/[WORK]/[RELATIVE_OUTPUT_PATH]/[FILENAME]/start.{sh,ps1}
+
+*	interactors/
+	*	Houses all blueprint specific intermediary functionalities.
+	*	Also knowns as 'Models' in MVC architecture.
+	*	Also knowns as 'Models' in MVVM architecture.
+	*	Reserved for user in case anyone attempted to turn the
+		blueprint directory into a full-blown user application.
+
+*	presenters/
+	*	Houses all blueprint specific business-logic functionalities.
+	*	Also knowns as 'Controllers' in MVC architecture.
+	*	Also knowns as 'ViewModels' in MVVM architecture.
+	*	Reserved for user in case anyone attempted to turn the
+		blueprint directory into a full-blown user application.
+
+*	routers/[WORK]/[RELATIVE_OUTPUT_PATH]/[FILENAME]/index.{sh,ps1}
 	*	Execution scripts based on [WORK] category. Anything
 		inside maps to the output path with filename. The
-		running scripts are 'start.sh' and 'start.ps1'.
-
+		running scripts are 'index.sh' and 'index.ps1'.
 	*	'[WORK]' allows one to execute a specific category of
 		work using:
 			$ chewkeanho-xuanqi run [WORK]
-
 	*	'[RELATIVE_OUTPUT_PATH]/[FILENAME]' is the output path
 		relative to '$XUANQI_DIRECTORY_PROJECT' (root repository).
-		For example, to build 'var/www/index.html' output file,
+		For example, to build 'var/www' output file,
 		the full path is:
-			routers/[WORK]/var/www/index.html/start.{sh,ps1}
+			routers/[WORK]/var/www/index.{sh,ps1}
+	*	You have the absolute freedom to create multiple outputs
+		(e.g. index.html, index.json, index.xml, index.txt) with
+		just a single index.{sh,ps1} router.
+
+*	scripts/
+	*	Houses all blueprint directory's internal operating
+		scripts.
+
+*	scripts/clean_up/index.{sh,ps1}
+	*	Execution script that performs clean up operation after
+		all successful router run result.
+	*	WILL NOT run if any error occurred for debugging needs.
+	*	Only run once for all routes.
+
+*	scripts/start_up/index.{sh,ps1}
+	*	Execution script that performs start up operation before
+		any run.
+	*	Only run once for all routes.
+
+*	views/
+	*	Houses all display rendering libraries (e.g. screens for
+		'GUI' or 'TUI').
+	*	Also knowns as 'Views' in MVC architecture.
+	*	Also knowns as 'Views' in MVVM architecture.
+	*	Reserved for user in case anyone attempted to turn the
+		blueprint directory into a full-blown user application.
+
 
 Due to this variable's nature of seeking the local configuration data, it
 can only be configured via:

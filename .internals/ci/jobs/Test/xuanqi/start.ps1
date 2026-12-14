@@ -45,17 +45,11 @@ E: Bailing Out...
 foreach ($__task in @(
 	"cli\help",
 	"cli\help\config",
-	"cli\help\config\XUANQI_COLOR_MODE",
-	"cli\help\config\XUANQI_DIRECTORY_BLUEPRINT",
-	"cli\help\config\XUANQI_DIRECTORY_PROJECT",
-	"cli\help\config\XUANQI_DIRECTORY_PWD",
-	"cli\help\config\XUANQI_DIRECTORY_ROOT",
-	"cli\help\config\XUANQI_LANG",
-	"cli\help\config\XUANQI_LICENSE",
-	"cli\help\config\XUANQI_VERSION",
 	"cli\help\license",
+	"cli\help\run",
 	"cli\help\version",
 	"cli\license",
+	"cli\run",
 	"cli\version"
 )) {
 	$null = . "${env:AUTOMATON_DIRECTORY_JOBS}\Test\xuanqi\${__task}\start.ps1"

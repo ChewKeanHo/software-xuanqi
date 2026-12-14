@@ -34,6 +34,10 @@ switch -CaseSensitive ($args[1]) {
 	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\license\start.ps1" @args
 	$global:LASTEXITCODE = 0
 	return
+} "run" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\run\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
 } "version" {
 	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\version\start.ps1" @args
 	$global:LASTEXITCODE = 0
@@ -77,11 +81,20 @@ ${env:XUANQI_DIRECTORY_PWD}
 XUANQI_DIRECTORY_ROOT:
 ${env:XUANQI_DIRECTORY_ROOT}
 
+XUANQI_DIRECTORY_WORKSPACE:
+${env:XUANQI_DIRECTORY_WORKSPACE}
+
 XUANQI_COLOR_MODE:
 ${env:XUANQI_COLOR_MODE}
 
 XUANQI_LANG:
 ${env:XUANQI_LANG}
+
+XUANQI_MAX_RECURSION:
+${env:XUANQI_MAX_RECURSION}
+
+XUANQI_RUN_WAIT_TIME:
+${env:XUANQI_RUN_WAIT_TIME}
 "@ ${env:XUANQI_COLOR_MODE}
 }}
 

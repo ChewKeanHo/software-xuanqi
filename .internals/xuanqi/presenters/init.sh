@@ -55,10 +55,8 @@ fi
 
 
 # locate the XUANQI_DIRECTORY_ROOT App directory
-XUANQI_DIRECTORY_ROOT="${XUANQI_DIRECTORY%"init.sh"}"
-XUANQI_DIRECTORY_ROOT="${XUANQI_DIRECTORY_ROOT%"/"}"
-XUANQI_DIRECTORY_ROOT="${XUANQI_DIRECTORY_ROOT%"presenters"}"
-XUANQI_DIRECTORY_ROOT="${XUANQI_DIRECTORY_ROOT%"/"}"
+XUANQI_DIRECTORY_ROOT="${XUANQI_DIRECTORY%"/init.sh"}"
+XUANQI_DIRECTORY_ROOT="${XUANQI_DIRECTORY_ROOT%"/presenters"}"
 
 
 
@@ -118,13 +116,14 @@ XUANQI_DIRECTORY_PWD="$PWD"
 # locate XUANQI_DIRECTORY_PROJECT directory
 XUANQI_DIRECTORY_PROJECT="$XUANQI_DIRECTORY_PWD"
 while true; do
-	if [ "$XUANQI_DIRECTORY_PROJECT" = "/" ]; then
+	if [ "$XUANQI_DIRECTORY_PROJECT" = "" ] ||
+	[ "$XUANQI_DIRECTORY_PROJECT" = "/" ]; then
 		1>&2 printf -- "%s" "\
 '\$XUANQI_DIRECTORY_PROJECT' => ?!?!  <- Dev!!!
 
 "
 		return 1
-	elif [ -d "${XUANQI_DIRECTORY_PROJECT}/.git" ]; then
+	elif [ -e "${XUANQI_DIRECTORY_PROJECT}/.git" ]; then
 		break
 	fi
 
@@ -144,9 +143,20 @@ XUANQI_DIRECTORY_BLUEPRINT="${XUANQI_DIRECTORY_BLUEPRINT%/}"
 
 
 
+# locate XUANQI_DIRECTORY_WORKSPACE directory
+XUANQI_DIRECTORY_WORKSPACE="\
+${XUANQI_DIRECTORY_WORKSPACE:-"${XUANQI_DIRECTORY_BLUEPRINT}/workspaces"}\
+"
+XUANQI_DIRECTORY_WORKSPACE="${XUANQI_DIRECTORY_WORKSPACE%/}"
+
+
+
+
 # save important variables before parsing configurations
 __xuanqi_lang="${XUANQI_LANG:-}"
 __xuanqi_color="${XUANQI_COLOR_MODE:-}"
+__xuanqi_max_recursion="${XUANQI_MAX_RECURSION:-}"
+__xuanqi_run_wait_time="${XUANQI_RUN_WAIT_TIME:-}"
 
 
 
@@ -156,24 +166,36 @@ __xuanqi_color="${XUANQI_COLOR_MODE:-}"
 	"${XUANQI_DIRECTORY_BLUEPRINT}/configs" \
 	"\
 XUANQI_DIRECTORY
-XUANQI_DIRECTORY_ROOT
 XUANQI_DIRECTORY_BLUEPRINT
 XUANQI_DIRECTORY_PROJECT
 XUANQI_DIRECTORY_PWD
+XUANQI_DIRECTORY_ROOT
+XUANQI_DIRECTORY_WORKSPACE
 XUANQI_LICENSE
+XUANQI_OUTPUT_DIRECTORY
+XUANQI_OUTPUT_FILENAME
+XUANQI_OUTPUT_FILEPATH
+XUANQI_OUTPUT_PATH
+XUANQI_OUTPUT_STDERR
+XUANQI_OUTPUT_STDOUT
+XUANQI_OUTPUT_WORKSPACE
 XUANQI_VERSION
 __xuanqi_lang
 __xuanqi_color
+__xuanqi_max_recursion
+__xuanqi_run_wait_time
 " \
 	"10"
 if [ $? -ne 0 ]; then
 	1>&2 printf -- "%s" "\
 E: └── => !!!
 "
-	unset __xuanqi_color __xuanqi_lang _error
+	unset __xuanqi_run_wait_time \
+		__xuanqi_max_recursion \
+		__xuanqi_color \
+		__xuanqi_lang
 	return 1
 fi
-unset __xuanqi_color __xuanqi_lang _error
 
 
 
@@ -190,22 +212,45 @@ if [ ! "$__xuanqi_color" = "" ]; then
 fi
 unset __xuanqi_color
 
+if [ ! "$__xuanqi_max_recursion" = "" ]; then
+	XUANQI_MAX_RECURSION="$__xuanqi_max_recursion"
+fi
+unset __xuanqi_max_recursion
+
+if [ ! "$__xuanqi_run_wait_time" = "" ]; then
+	XUANQI_RUN_WAIT_TIME="$__xuanqi_run_wait_time"
+fi
+unset __xuanqi_run_wait_time
+
 
 
 
 # configure console colors
 case "${XUANQI_COLOR_MODE:-}" in
-""|*[!0-9*])
+"")
 	## invalid or unassigned
 	XUANQI_COLOR_MODE="$( \
 		XUANQI_interactors_libraries_os_read_terminal_color_mode \
 	)"
 	;;
 *)
-	XUANQI_COLOR_MODE="$( \
-		XUANQI_interactors_libraries_os_format_terminal_color_mode \
-			"$XUANQI_COLOR_MODE" \
-	)"
+	XUANQI_interactors_libraries_numbers_is_positive \
+		"${XUANQI_COLOR_MODE:-}" \
+		> /dev/null \
+		2> /dev/null
+	if [ $? -ne 0 ]; then
+		XUANQI_interactors_libraries_os_print_error "\
+\$XUANQI_COLOR_MODE ('${XUANQI_COLOR_MODE:-}') => ???
+" "$XUANQI_COLOR_MODE"
+		return 1
+	fi
+
+	if [ "${XUANQI_COLOR_MODE:-}" -le 0 ]; then
+		XUANQI_interactors_libraries_os_print_error "\
+\$XUANQI_COLOR_MODE ('${XUANQI_COLOR_MODE:-}') => ???
+" "$XUANQI_COLOR_MODE"
+		return 1
+	fi
 	;;
 esac
 
@@ -227,6 +272,64 @@ esac
 
 
 
+# congfigure max recursion
+case "${XUANQI_MAX_RECURSION:-}" in
+"")
+	XUANQI_MAX_RECURSION=100
+	;;
+*)
+	XUANQI_interactors_libraries_numbers_is_positive \
+		"${XUANQI_MAX_RECURSION:-}" \
+		> /dev/null \
+		2> /dev/null
+	if [ $? -ne 0 ]; then
+		XUANQI_interactors_libraries_os_print_error "\
+\$XUANQI_MAX_RECURSION ('${XUANQI_MAX_RECURSION:-}') => ???
+" "$XUANQI_COLOR_MODE"
+		return 1
+	fi
+
+	if [ "${XUANQI_MAX_RECURSION:-}" -le 0 ]; then
+		XUANQI_interactors_libraries_os_print_error "\
+\$XUANQI_MAX_RECURSION ('${XUANQI_MAX_RECURSION:-}') => ???
+" "$XUANQI_COLOR_MODE"
+		return 1
+	fi
+	;;
+esac
+
+
+
+
+# congfigure run wait time
+case "${XUANQI_RUN_WAIT_TIME:-}" in
+"")
+	XUANQI_RUN_WAIT_TIME=2400
+	;;
+*)
+	XUANQI_interactors_libraries_numbers_is_positive \
+		"${XUANQI_RUN_WAIT_TIME:-}" \
+		> /dev/null \
+		2> /dev/null
+	if [ $? -ne 0 ]; then
+		XUANQI_interactors_libraries_os_print_error "\
+\$XUANQI_RUN_WAIT_TIME ('${XUANQI_RUN_WAIT_TIME:-}') => ???
+" "$XUANQI_COLOR_MODE"
+		return 1
+	fi
+
+	if [ "${XUANQI_RUN_WAIT_TIME:-}" -le 0 ]; then
+		XUANQI_interactors_libraries_os_print_error "\
+\$XUANQI_RUN_WAIT_TIME ('${XUANQI_RUN_WAIT_TIME:-}') => ???
+" "$XUANQI_COLOR_MODE"
+		return 1
+	fi
+	;;
+esac
+
+
+
+
 # configure app metadata
 XUANQI_LICENSE="$(XUANQI_interactors_responses_trademarks_get_license)"
 XUANQI_VERSION="$(XUANQI_interactors_responses_trademarks_get_version)"
@@ -242,6 +345,10 @@ case "${1:-}" in
 	;;
 license)
 	. "${XUANQI_DIRECTORY_ROOT}/presenters/license/start.sh"
+	return $?
+	;;
+run)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/run/start.sh"
 	return $?
 	;;
 version)

@@ -1,0 +1,48 @@
+# Copyright 2026 The (Holloway) Chew, Kean Ho's XuanQi Project Team (https://doi.org/10.5281/zenodo.24331455)
+#
+# The above unified aliases have one or more actual legal entities listed
+# outside of this document: (1) 'CREATORS.txt' or 'AUTHORS.txt'; and
+# (2) 'CONTRIBUTORS.txt'. They are located usually placed next to this document
+# in their respective project repository. Please refer to them for compiling the
+# complete list accordingly.
+#
+#
+# Zero-Clause BSD
+# ===============
+#
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose with or without fee is hereby granted.
+#
+# THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+# REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+# AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+# INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+# LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+# OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+# PERFORMANCE OF THIS SOFTWARE.
+_________________________________________________________________________
+
+$ chewkeanho-xuanqi help config XUANQI_MAX_RECURSION
+_________________________________________________________________________
+
+'XUANQI_MAX_RECURSION'
+
+This variable specifies the currently running application's run API's
+maximum depth for recursive operations (e.g. folder inside another
+folder). This is for preventing XuanQi from operating deeply trenched
+directories designed by user causing severe performance degradations.
+
+The value varies depending on the project itself. For static website,
+it requires higher value like '100' since URL pathing entirely depends
+deeply nested directories. For simple documentation project, '10' is
+more than enough.
+
+This variable is configurable via the following channels, in priority,
+fallback pattern:
+
+1. Direct declaration
+	XUANQI_MAX_RECURSION=100 chewkeanho-xuanqi run [JOB]
+2. Configuration file when available
+	${XUANQI_DIRECTORY_BLUEPRINT}/configs/xuanqi/XUANQI_MAX_RECURSION.conf
+3. Default value
+	'100'

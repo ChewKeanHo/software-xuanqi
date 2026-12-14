@@ -35,6 +35,10 @@ license)
 	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/license/start.sh"
 	return $?
 	;;
+run)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/run/start.sh"
+	return $?
+	;;
 version)
 	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/version/start.sh"
 	return $?
@@ -79,11 +83,20 @@ ${XUANQI_DIRECTORY_PWD}
 XUANQI_DIRECTORY_ROOT:
 ${XUANQI_DIRECTORY_ROOT}
 
+XUANQI_DIRECTORY_WORKSPACE:
+${XUANQI_DIRECTORY_WORKSPACE}
+
 XUANQI_COLOR_MODE:
 ${XUANQI_COLOR_MODE}
 
 XUANQI_LANG:
 ${XUANQI_LANG}
+
+XUANQI_MAX_RECURSION:
+${XUANQI_MAX_RECURSION}
+
+XUANQI_RUN_WAIT_TIME:
+${XUANQI_RUN_WAIT_TIME}
 " "$XUANQI_COLOR_MODE"
 	;;
 esac

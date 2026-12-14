@@ -1,0 +1,102 @@
+# Copyright 2026 The (Holloway) Chew, Kean Ho's XuanQi Project Team (https://doi.org/10.5281/zenodo.24331455)
+#
+# The above unified aliases have one or more actual legal entities listed
+# outside of this document: (1) 'CREATORS.txt' or 'AUTHORS.txt'; and
+# (2) 'CONTRIBUTORS.txt'. They are located usually placed next to this document
+# in their respective project repository. Please refer to them for compiling the
+# complete list accordingly.
+#
+#
+# Zero-Clause BSD
+# ===============
+#
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose with or without fee is hereby granted.
+#
+# THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+# REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+# AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+# INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+# LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+# OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+# PERFORMANCE OF THIS SOFTWARE.
+_________________________________________________________________________
+
+$ chewkeanho-xuanqi run [JOB]
+_________________________________________________________________________
+
+RUN COMMAND
+
+This command executes a given [JOB] available inside the
+'${XUANQI_DIRECTORY_BLUEPRINT}/routers/' directory.
+
+The relative directory pathing defines the output pathing
+($XUANQI_OUTPUT_PATH), with its leaf segment ($XUANQI_OUTPUT_FILENAME)
+and its parent directory ($XUANQI_OUTPUT_DIRECTORY). Each effective
+directory **MUST** have both 'start.sh' and 'start.ps1' available to
+execute. They are known as 'router files'.
+
+Router filenames with the following conditions are ignored:
+
+* '.'-prefix (e.g. '.start.sh')
+* '_test' suffix (e.g. 'start_test.sh')
+* '~'-prefix, '.tmp'-suffix, '.temp' suffix (e.g. '~start.sh',
+  'start.sh.tmp', 'start.sh.temp')
+
+User is free to generate multiple outputs (e.g. '/var/www' website can
+have 'index.html', 'index.json', 'index.xml', etc) for a given routing
+context. There are no limitation for it.
+
+
+
+EXECUTION CONTROL VARIABLES
+
+Each routers should be able to see and operate with the following runtime
+variables:
+
+* XUANQI_OUTPUT_PATH
+* XUANQI_OUTPUT_FILEPATH
+* XUANQI_OUTPUT_FILENAME
+* XUANQI_OUTPUT_DIRECTORY
+* XUANQI_OUTPUT_WORKSPACE
+* XUANQI_OUTPUT_STDOUT
+* XUANQI_OUTPUT_STDERR
+
+To avoid duplication, use '$ chewkeanho-xuanqi help config [NAME]' command
+to learn more.
+
+For performance reliability, This API is governed by to limiter
+variables:
+
+* XUANQI_RUN_WAIT_TIME - limits wait time before bailing as error.
+* XUANQI_MAX_RECURSION - limits depth level.
+
+Use '$ chewkeanho-xuanqi help config [NAME]' to learn more.
+
+
+
+EXECUTION SEQUENCES
+
+The sequence of executions are as follows:
+
+(1) Parse all configuration files at initialization.
+(2) Run '${XUANQI_DIRECTORY_BLUEPRINT}/scripts/start_up/index.{sh,ps1}'
+    serially once.
+(3) Execute all router files. Should any error occurred, jump to step (5).
+(4) Run '${XUANQI_DIRECTORY_BLUEPRINT}/scripts/clean_up/index.{sh,ps1}'
+    serially once.
+(5) Done.
+
+The '${XUANQI_DIRECTORY_BLUEPRINT}/scripts/clean_up/index.{sh,ps1}' will
+only run when no error is occurred for facilitating debugging efforts.
+
+
+
+EXECUTION PARALLELSIM
+
+This API is designed with parallelsim from the get-go. Hence, each router
+file **MUST** be independent of each other. For anything that all router
+files depend on, place them inside
+'${XUANQI_DIRECTORY_BLUEPRINT}/scripts/start_up/index.{sh,ps1}' instead.
+Initialize the dependency serially or parallelly once, then let the
+router files do their respective jobs.

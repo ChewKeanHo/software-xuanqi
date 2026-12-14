@@ -47,12 +47,52 @@ XUANQI_DIRECTORY_ROOT)
 	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_DIRECTORY_ROOT/start.sh"
 	return $?
 	;;
+XUANQI_DIRECTORY_WORKSPACE)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_DIRECTORY_WORKSPACE/start.sh"
+	return $?
+	;;
 XUANQI_LANG)
 	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_LANG/start.sh"
 	return $?
 	;;
 XUANQI_LICENSE)
 	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_LICENSE/start.sh"
+	return $?
+	;;
+XUANQI_MAX_RECURSION)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_MAX_RECURSION/start.sh"
+	return $?
+	;;
+XUANQI_RUN_WAIT_TIME)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_RUN_WAIT_TIME/start.sh"
+	return $?
+	;;
+XUANQI_OUTPUT_DIRECTORY)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_OUTPUT_DIRECTORY/start.sh"
+	return $?
+	;;
+XUANQI_OUTPUT_FILENAME)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_OUTPUT_FILENAME/start.sh"
+	return $?
+	;;
+XUANQI_OUTPUT_FILEPATH)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_OUTPUT_FILEPATH/start.sh"
+	return $?
+	;;
+XUANQI_OUTPUT_PATH)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_OUTPUT_PATH/start.sh"
+	return $?
+	;;
+XUANQI_OUTPUT_STDERR)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_OUTPUT_STDERR/start.sh"
+	return $?
+	;;
+XUANQI_OUTPUT_STDOUT)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_OUTPUT_STDOUT/start.sh"
+	return $?
+	;;
+XUANQI_OUTPUT_WORKSPACE)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_OUTPUT_WORKSPACE/start.sh"
 	return $?
 	;;
 XUANQI_VERSION)

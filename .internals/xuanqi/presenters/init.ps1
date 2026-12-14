@@ -57,10 +57,8 @@ E: '`$XUANQI_DIRECTORY' => ?!?!  <- Dev!!!
 
 
 # locate the XUANQI_DIRECTORY_ROOT App directory
-${env:XUANQI_DIRECTORY_ROOT} = ${env:XUANQI_DIRECTORY} -replace 'init\.ps1$'
-${env:XUANQI_DIRECTORY_ROOT} = ${env:XUANQI_DIRECTORY_ROOT} -replace '\\$'
-${env:XUANQI_DIRECTORY_ROOT} = ${env:XUANQI_DIRECTORY_ROOT} -replace 'presenters$'
-${env:XUANQI_DIRECTORY_ROOT} = ${env:XUANQI_DIRECTORY_ROOT} -replace '\\$'
+${env:XUANQI_DIRECTORY_ROOT} = ${env:XUANQI_DIRECTORY} -replace '\\init\.ps1$'
+${env:XUANQI_DIRECTORY_ROOT} = ${env:XUANQI_DIRECTORY_ROOT} -replace '\\presenters$'
 
 
 
@@ -102,17 +100,11 @@ foreach ($_target in @(
 
 	$__error = . XUANQI_interactors_libraries_runtimes_load_modules $_target
 	if ($global:LASTEXITCODE -ne 0) {
-		if (-not [string]::IsNullOrEmpty($__error)) {
-			$null = Write-Host @"
-E: '${__error}' => ?!?!  <- Dev!!!
+		$null = Write-Host @"
+${__error}
+E: └── '${_target}' => ?!?!  <- Dev!!!
 
 "@
-		} else {
-			$null = Write-Host @"
-E: '${_target}' => ?!?!  <- Dev!!!
-
-"@
-		}
 
 		$null = Remove-Variable `
 			-Name _target `
@@ -122,6 +114,7 @@ E: '${_target}' => ?!?!  <- Dev!!!
 	}
 }
 $null = Remove-Variable -Name _target -ErrorAction SilentlyContinue
+$null = Remove-Variable -Name __error -ErrorAction SilentlyContinue
 
 
 
@@ -162,7 +155,8 @@ while ($true) {
 
 # locate XUANQI_DIRECTORY_BLUEPRINT directory
 if (-not [string]::IsNullOrEmpty(${env:XUANQI_DIRECTORY_BLUEPRINT})) {
-	${env:XUANQI_DIRECTORY_BLUEPRINT} = ${env:XUANQI_DIRECTORY_BLUEPRINT} -replace '\\$'
+	${env:XUANQI_DIRECTORY_BLUEPRINT} = `
+		${env:XUANQI_DIRECTORY_BLUEPRINT} -replace '\\$'
 } else {
 	${env:XUANQI_DIRECTORY_BLUEPRINT} = Split-Path `
 		-Parent `
@@ -175,9 +169,25 @@ if (-not [string]::IsNullOrEmpty(${env:XUANQI_DIRECTORY_BLUEPRINT})) {
 
 
 
+# locate XUANQI_DIRECTORY_WORKSPACE directory
+if (-not [string]::IsNullOrEmpty(${env:XUANQI_DIRECTORY_WORKSPACE})) {
+	${env:XUANQI_DIRECTORY_WORKSPACE} = `
+		${env:XUANQI_DIRECTORY_WORKSPACE} -replace '\\$'
+} else {
+	${env:XUANQI_DIRECTORY_WORKSPACE} = `
+		Join-Path `
+			-Path ${env:XUANQI_DIRECTORY_BLUEPRINT} `
+			-ChildPath "workspaces"
+}
+
+
+
+
 # save important variables before parsing configurations
 $__xuanqi_lang = ${env:XUANQI_LANG}
 $__xuanqi_color = ${env:XUANQI_COLOR_MODE}
+$__xuanqi_max_recursion = ${env:XUANQI_MAX_RECURSION}
+$__xuanqi_run_wait_time = ${env:XUANQI_RUN_WAIT_TIME}
 
 
 
@@ -187,29 +197,45 @@ $__error = . XUANQI_interactors_libraries_encodings_conf_read `
 	"${env:XUANQI_DIRECTORY_BLUEPRINT}/configs" `
 	@"
 XUANQI_DIRECTORY
-XUANQI_DIRECTORY_ROOT
 XUANQI_DIRECTORY_BLUEPRINT
 XUANQI_DIRECTORY_PROJECT
 XUANQI_DIRECTORY_PWD
+XUANQI_DIRECTORY_ROOT
+XUANQI_DIRECTORY_WORKSPACE
 XUANQI_LICENSE
+XUANQI_OUTPUT_DIRECTORY
+XUANQI_OUTPUT_FILENAME
+XUANQI_OUTPUT_FILEPATH
+XUANQI_OUTPUT_PATH
+XUANQI_OUTPUT_STDERR
+XUANQI_OUTPUT_STDOUT
+XUANQI_OUTPUT_WORKSPACE
 XUANQI_VERSION
 __xuanqi_lang
 __xuanqi_color
+__xuanqi_max_recursion
+__xuanqi_run_wait_time
 "@
 if ($global:LASTEXITCODE -ne 0) {
 	$null = Write-Host @"
-E: ${__error}
-E:   └── => !!!
+${__error}
+E: └── => !!!
 
 "@
+	$null = Remove-Variable `
+		-Name __error `
+		-ErrorAction SilentlyContinue
+	$null = Remove-Variable `
+		-Name __xuanqi_run_wait_time `
+		-ErrorAction SilentlyContinue
+	$null = Remove-Variable `
+		-Name __xuanqi_max_recursion `
+		-ErrorAction SilentlyContinue
 	$null = Remove-Variable `
 		-Name __xuanqi_color `
 		-ErrorAction SilentlyContinue
 	$null = Remove-Variable `
 		-Name __xuanqi_lang `
-		-ErrorAction SilentlyContinue
-	$null = Remove-Variable `
-		-Name __error `
 		-ErrorAction SilentlyContinue
 	$global:LASTEXITCODE = 1
 	return
@@ -232,33 +258,114 @@ if (-not [string]::IsNullOrEmpty($__xuanqi_color)) {
 $null = Remove-Variable -Name __xuanqi_color -ErrorAction SilentlyContinue
 
 
+if (-not [string]::IsNullOrEmpty($__xuanqi_max_recursion)) {
+	${env:XUANQI_MAX_RECURSION} = $__xuanqi_max_recursion
+}
+$null = Remove-Variable `
+	-Name __xuanqi_max_recursion `
+	-ErrorAction SilentlyContinue
+
+
+if (-not [string]::IsNullOrEmpty($__xuanqi_run_wait_time)) {
+	${env:XUANQI_RUN_WAIT_TIME} = $__xuanqi_run_wait_time
+}
+$null = Remove-Variable `
+	-Name __xuanqi_run_wait_time `
+	-ErrorAction SilentlyContinue
+
+
 
 
 # configure console colors
-switch -Regex -CaseSensitive (${env:XUANQI_COLOR_MODE}) {
-'^$' {
+switch -CaseSensitive ("${env:XUANQI_COLOR_MODE}") {
+'' {
 	## unassigned
 	${env:XUANQI_COLOR_MODE} = XUANQI_interactors_libraries_os_read_terminal_color_mode
 	break
-} '[^0-9]' {
-	## invalid
-	${env:XUANQI_COLOR_MODE} = XUANQI_interactors_libraries_os_read_terminal_color_mode
-	break
 } default {
-	${env:XUANQI_COLOR_MODE} = XUANQI_interactors_libraries_os_format_terminal_color_mode `
+	$null = XUANQI_interactors_libraries_numbers_is_positive `
 		${env:XUANQI_COLOR_MODE}
+	if ($global:LASTEXITCODE -ne 0) {
+		$null = XUANQI_interactors_libraries_os_print_error @"
+`${env:XUANQI_COLOR_MODE} ('${env:XUANQI_COLOR_MODE}') => ???
+"@ ${env:XUANQI_COLOR_MODE}
+		$global:LASTEXITCODE = 1
+		return
+	}
+
+	if (${env:XUANQI_COLOR_MODE} -le 0) {
+		$null = XUANQI_interactors_libraries_os_print_error @"
+`${env:XUANQI_COLOR_MODE} ('${env:XUANQI_COLOR_MODE}') => ???
+"@ ${env:XUANQI_COLOR_MODE}
+		$global:LASTEXITCODE = 1
+		return
+	}
 }}
 
 
 
 
 # configure i18n language
-switch -CaseSensitive (${env:XUANQI_LANG}) {
-"" {
+switch -CaseSensitive ("${env:XUANQI_LANG}") {
+'' {
 	${env:XUANQI_LANG} = XUANQI_interactors_libraries_os_read_lang
 } default {
 	${env:XUANQI_LANG} = XUANQI_interactors_libraries_os_format_lang `
 		${env:XUANQI_LANG}
+}}
+
+
+
+
+# congfigure max recursion
+switch -CaseSensitive ("${env:XUANQI_MAX_RECURSION}") {
+"" {
+	${env:XUANQI_MAX_RECURSION} = 100
+} default {
+	$null = XUANQI_interactors_libraries_numbers_is_positive `
+			${env:XUANQI_MAX_RECURSION}
+	if ($global:LASTEXITCODE -ne 0) {
+		$null = XUANQI_interactors_libraries_os_print_error @"
+`${env:XUANQI_MAX_RECURSION} ('${env:XUANQI_MAX_RECURSION}') => ???
+"@ ${env:XUANQI_COLOR_MODE}
+		$global:LASTEXITCODE = 1
+		return
+	}
+
+	if (${env:XUANQI_MAX_RECURSION} -le 0) {
+		$null = XUANQI_interactors_libraries_os_print_error @"
+`${env:XUANQI_MAX_RECURSION} ('${env:XUANQI_MAX_RECURSION}') => ???
+"@ ${env:XUANQI_COLOR_MODE}
+		$global:LASTEXITCODE = 1
+		return
+	}
+}}
+
+
+
+
+# congfigure run wait time
+switch -CaseSensitive ("${env:XUANQI_RUN_WAIT_TIME}") {
+"" {
+	${env:XUANQI_RUN_WAIT_TIME} = 2400
+} default {
+	$null = XUANQI_interactors_libraries_numbers_is_positive `
+			${env:XUANQI_RUN_WAIT_TIME}
+	if ($global:LASTEXITCODE -ne 0) {
+		$null = XUANQI_interactors_libraries_os_print_error @"
+`${env:XUANQI_RUN_WAIT_TIME} ('${env:XUANQI_RUN_WAIT_TIME}') => ???
+"@ ${env:XUANQI_COLOR_MODE}
+		$global:LASTEXITCODE = 1
+		return
+	}
+
+	if (${env:XUANQI_RUN_WAIT_TIME} -le 0) {
+		$null = XUANQI_interactors_libraries_os_print_error @"
+`${env:XUANQI_RUN_WAIT_TIME} ('${env:XUANQI_RUN_WAIT_TIME}') => ???
+"@ ${env:XUANQI_COLOR_MODE}
+		$global:LASTEXITCODE = 1
+		return
+	}
 }}
 
 
@@ -278,6 +385,9 @@ switch -CaseSensitive ($args[0]) {
 	return
 } "license" {
 	. "${env:XUANQI_DIRECTORY_ROOT}\presenters\license\start.ps1" @args
+	return
+} "run" {
+	. "${env:XUANQI_DIRECTORY_ROOT}\presenters\run\start.ps1" @args
 	return
 } "version" {
 	. "${env:XUANQI_DIRECTORY_ROOT}\presenters\version\start.ps1" @args

@@ -24,18 +24,57 @@
 
 
 
-$null = Write-Host @"
+foreach ($_config in @(
+	"XUANQI_COLOR_MODE",
+	"XUANQI_DIRECTORY_BLUEPRINT",
+	"XUANQI_DIRECTORY_PROJECT",
+	"XUANQI_DIRECTORY_PWD",
+	"XUANQI_DIRECTORY_ROOT",
+	"XUANQI_DIRECTORY_WORKSPACE",
+	"XUANQI_LANG",
+	"XUANQI_LICENSE",
+	"XUANQI_MAX_RECURSION",
+	"XUANQI_OUTPUT_DIRECTORY",
+	"XUANQI_OUTPUT_FILENAME",
+	"XUANQI_OUTPUT_FILEPATH",
+	"XUANQI_OUTPUT_PATH",
+	"XUANQI_OUTPUT_STDERR",
+	"XUANQI_OUTPUT_STDOUT",
+	"XUANQI_OUTPUT_WORKSPACE",
+	"XUANQI_RUN_WAIT_TIME",
+	"XUANQI_VERSION",
+	"fallback"
+)) {
+	switch -CaseSensitive ($_config) {
+	"fallback" {
+		$null = Write-Host @"
 I: Testing XuanQi's Config Help API...
 "@
-.\.internals\xuanqi\Start.sh.ps1 help config
-if ($LASTEXITCODE -ne 0) {
-	$null = Write-Host @"
+		.\.internals\xuanqi\Start.sh.ps1 help config
+		if ($LASTEXITCODE -ne 0) {
+			$null = Write-Host @"
 E: Execution Failed.
 E: Unable to Proceed.
 E: Bailing Out...
 "@
-	$global:LASTEXITCODE = 1
-	return
+			$global:LASTEXITCODE = 1
+			return
+		}
+	} default {
+		$null = Write-Host @"
+I: Testing XuanQi's ${_config} Config Help API...
+"@
+		.\.internals\xuanqi\Start.sh.ps1 help config $_config
+		if ($LASTEXITCODE -ne 0) {
+			$null = Write-Host @"
+E: Execution Failed.
+E: Unable to Proceed.
+E: Bailing Out...
+"@
+			$global:LASTEXITCODE = 1
+			return
+		}
+	}}
 }
 
 
