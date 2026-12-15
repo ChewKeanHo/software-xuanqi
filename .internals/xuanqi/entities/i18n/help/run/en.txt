@@ -39,19 +39,26 @@ execute. They are known as 'router files'.
 Router filenames with the following conditions are ignored:
 
 * '.'-prefix (e.g. '.start.sh')
-* '_test' suffix (e.g. 'start_test.sh')
-* '~'-prefix, '.tmp'-suffix, '.temp' suffix (e.g. '~start.sh',
-  'start.sh.tmp', 'start.sh.temp')
+* '_test'-suffix (e.g. 'start_test.sh')
+* '~'-prefix, '.tmp'-suffix, '.temp' suffix
+  (e.g. '~start.sh', 'start.sh.tmp', 'start.sh.temp')
 
-User is free to generate multiple outputs (e.g. '/var/www' website can
-have 'index.html', 'index.json', 'index.xml', etc) for a given routing
-context. There are no limitation for it.
+User is free to generate multiple output formats (e.g. '/var/www' static
+website can have 'index.html', 'index.json', 'index.xml', etc) for a
+given routing context. There are no limitation for it.
+
+This API is designed with parallelsim from the get-go. Hence, each router
+file **MUST** be independent of each other. For anything that all router
+files depend on, place them inside
+'${XUANQI_DIRECTORY_BLUEPRINT}/scripts/start_up/index.{sh,ps1}' instead.
+Initialize the dependency serially or parallelly at your will once, then
+let the router files do their respective jobs.
 
 
 EXECUTION CONTROL VARIABLES
 
-Each routers should be able to see and operate with the following runtime
-variables:
+Each routers should be able to see and operate with the following
+runtime variables:
 
 * XUANQI_OUTPUT_PATH
 * XUANQI_OUTPUT_FILEPATH
@@ -61,16 +68,15 @@ variables:
 * XUANQI_OUTPUT_STDOUT
 * XUANQI_OUTPUT_STDERR
 
-To avoid duplication, use '$ chewkeanho-xuanqi help config [NAME]' command
-to learn more.
-
 For performance reliability, This API is governed by to limiter
 variables:
 
 * XUANQI_RUN_WAIT_TIME - limits wait time before bailing as error.
 * XUANQI_MAX_RECURSION - limits depth level.
+* XUANQI_PARALLEL      - limits rate of parallel processor.
 
-Use '$ chewkeanho-xuanqi help config [NAME]' to learn more.
+To avoid confusion, use '$ chewkeanho-xuanqi help config [NAME]'
+command to learn more.
 
 
 EXECUTION SEQUENCES
@@ -88,12 +94,56 @@ The sequence of executions are as follows:
 The '${XUANQI_DIRECTORY_BLUEPRINT}/scripts/clean_up/index.{sh,ps1}' will
 only run when no error is occurred for facilitating debugging efforts.
 
+Both 'start_up' and 'clean_up' are dot-sourced. Hence, you are responsible
+for not distrupting XuanQi operation sequences (e.g. using 'exit' will
+terminate the entire XuanQi executions). In any case, for responding back
+to XuanQi parent execution:
+	* POSIX Shell
+		1: return [EXIT_CODE]
+	* PowerShell
+		1: $global:LASTEXITCODE = [EXIT_CODE]
+		2: return
 
-EXECUTION PARALLELSIM
+Router files are executed differently due to their respective technological
+limitations. For POSIX Shell, it is dot-sourced via a sub-shell container.
+For PowerShell, it is executed in a separate process. Therefore, for
+responding back to XuanQi parent execution:
+	* POSIX Shell
+		1: return [EXIT_CODE]
+	* PowerShell
+		1. exit [EXIT_CODE]
+Also, POSIX Shell does not have any parallelism feature. Hence, XuanQi did
+it by using the 'mkdir -p' directory workaround inside
+${XUANQI_OUTPUT_WORKSPACE} directory. This is mainly because 'mkdir -p' is
+atomic in nature. Therefore, **DO NOT** mess with the following sync flag
+directories:
+	* '${XUANQI_OUTPUT_WORKSPACE}/xuanqi-sync-done'
+	* '${XUANQI_OUTPUT_WORKSPACE}/xuanqi-sync-running'
+	* '${XUANQI_OUTPUT_WORKSPACE}/xuanqi-sync-error'
+XuanQi output both STDOUT and STDERR for each router into its
+${XUANQI_OUTPUT_WORKSPACE} directory:
+	* '$XUANQI_OUTPUT_STDOUT'
+	* '$XUANQI_OUTPUT_STDERR'
+To avoid confusions, XuanQi will not dump any router's STDOUT and STDERR
+logs onto the terminal. Instead, you can read the log files once the
+router's execution is completed.
 
-This API is designed with parallelsim from the get-go. Hence, each router
-file **MUST** be independent of each other. For anything that all router
-files depend on, place them inside
-'${XUANQI_DIRECTORY_BLUEPRINT}/scripts/start_up/index.{sh,ps1}' instead.
-Initialize the dependency serially or parallelly once, then let the
-router files do their respective jobs.
+
+EXECUTION ON-SCREEN OUTPUT
+
+The on-screen statistics are processed using the following pattern:
+
+--------------------------
+*: ${_cases_running}|${_cases_pending}|${_count_total} (${_countdown}s)
+X: ${_cases_error}
+O: ${_cases_done}
+--------------------------
+
+Legends:
+	(1) '*' stands for all status in 'interlingua'.
+	(2) 'X' stands for error in 'interlingua'.
+	(3) 'O' stands for good completion (done) in 'interlingua'.
+
+For checking XuanQi's user experiences' test results, we decided to retain
+the vertical logging format (latest at below) for maintaining clean
+terminal compatibility and file logging purposes.

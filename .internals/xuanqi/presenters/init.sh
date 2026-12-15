@@ -157,6 +157,7 @@ __xuanqi_lang="${XUANQI_LANG:-}"
 __xuanqi_color="${XUANQI_COLOR_MODE:-}"
 __xuanqi_max_recursion="${XUANQI_MAX_RECURSION:-}"
 __xuanqi_run_wait_time="${XUANQI_RUN_WAIT_TIME:-}"
+__xuanqi_parallel="${XUANQI_PARALLEL:-}"
 
 
 
@@ -184,13 +185,15 @@ __xuanqi_lang
 __xuanqi_color
 __xuanqi_max_recursion
 __xuanqi_run_wait_time
+__xuanqi_parallel
 " \
 	"10"
 if [ $? -ne 0 ]; then
 	1>&2 printf -- "%s" "\
 E: └── => !!!
 "
-	unset __xuanqi_run_wait_time \
+	unset __xuanqi_parallel \
+		__xuanqi_run_wait_time \
 		__xuanqi_max_recursion \
 		__xuanqi_color \
 		__xuanqi_lang
@@ -221,6 +224,11 @@ if [ ! "$__xuanqi_run_wait_time" = "" ]; then
 	XUANQI_RUN_WAIT_TIME="$__xuanqi_run_wait_time"
 fi
 unset __xuanqi_run_wait_time
+
+if [ ! "$__xuanqi_parallel" = "" ]; then
+	XUANQI_PARALLEL="$__xuanqi_parallel"
+fi
+unset __xuanqi_parallel
 
 
 
@@ -321,6 +329,37 @@ case "${XUANQI_RUN_WAIT_TIME:-}" in
 	if [ "${XUANQI_RUN_WAIT_TIME:-}" -le 0 ]; then
 		XUANQI_interactors_libraries_os_print_error "\
 \$XUANQI_RUN_WAIT_TIME ('${XUANQI_RUN_WAIT_TIME:-}') => ???
+" "$XUANQI_COLOR_MODE"
+		return 1
+	fi
+	;;
+esac
+
+
+
+
+# congfigure parallelism limit
+case "${XUANQI_PARALLEL:-}" in
+"")
+	## TODO later: develop an interactors function that source the host CPU
+	## count instead of hardcoded to 1
+	XUANQI_PARALLEL=1
+	;;
+*)
+	XUANQI_interactors_libraries_numbers_is_positive \
+		"${XUANQI_PARALLEL:-}" \
+		> /dev/null \
+		2> /dev/null
+	if [ $? -ne 0 ]; then
+		XUANQI_interactors_libraries_os_print_error "\
+\$XUANQI_PARALLEL ('${XUANQI_PARALLEL:-}') => ???
+" "$XUANQI_COLOR_MODE"
+		return 1
+	fi
+
+	if [ "${XUANQI_PARALLEL:-}" -le 0 ]; then
+		XUANQI_interactors_libraries_os_print_error "\
+\$XUANQI_PARALLEL ('${XUANQI_PARALLEL:-}') => ???
 " "$XUANQI_COLOR_MODE"
 		return 1
 	fi

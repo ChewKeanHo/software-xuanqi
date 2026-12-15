@@ -63,10 +63,6 @@ XUANQI_MAX_RECURSION)
 	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_MAX_RECURSION/start.sh"
 	return $?
 	;;
-XUANQI_RUN_WAIT_TIME)
-	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_RUN_WAIT_TIME/start.sh"
-	return $?
-	;;
 XUANQI_OUTPUT_DIRECTORY)
 	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_OUTPUT_DIRECTORY/start.sh"
 	return $?
@@ -93,6 +89,14 @@ XUANQI_OUTPUT_STDOUT)
 	;;
 XUANQI_OUTPUT_WORKSPACE)
 	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_OUTPUT_WORKSPACE/start.sh"
+	return $?
+	;;
+XUANQI_PARALLEL)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_PARALLEL/start.sh"
+	return $?
+	;;
+XUANQI_RUN_WAIT_TIME)
+	. "${XUANQI_DIRECTORY_ROOT}/presenters/help/config/XUANQI_RUN_WAIT_TIME/start.sh"
 	return $?
 	;;
 XUANQI_VERSION)

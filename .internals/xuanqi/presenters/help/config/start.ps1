@@ -62,10 +62,6 @@ switch -CaseSensitive ($args[2]) {
 	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_MAX_RECURSION\start.ps1" @args
 	$global:LASTEXITCODE = 0
 	return
-} "XUANQI_RUN_WAIT_TIME" {
-	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_RUN_WAIT_TIME\start.ps1" @args
-	$global:LASTEXITCODE = 0
-	return
 } "XUANQI_OUTPUT_DIRECTORY" {
 	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_OUTPUT_DIRECTORY\start.ps1" @args
 	$global:LASTEXITCODE = 0
@@ -92,6 +88,14 @@ switch -CaseSensitive ($args[2]) {
 	return
 } "XUANQI_OUTPUT_WORKSPACE" {
 	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_OUTPUT_WORKSPACE\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
+} "XUANQI_PARALLEL" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_PARALLEL\start.ps1" @args
+	$global:LASTEXITCODE = 0
+	return
+} "XUANQI_RUN_WAIT_TIME" {
+	$null = . "${env:XUANQI_DIRECTORY_ROOT}\presenters\help\config\XUANQI_RUN_WAIT_TIME\start.ps1" @args
 	$global:LASTEXITCODE = 0
 	return
 } "XUANQI_VERSION" {

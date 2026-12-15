@@ -175,38 +175,7 @@ $null = Remove-Variable -Name _path -ErrorAction SilentlyContinue
 
 
 # execute path
-$_cases_total = $null
-$_xuanqi_engine = $null
-try {
-	$_xuanqi_engine = (Get-Process -Id $PID).Path
-	if ([string]::IsNullOrEmpty($_xuanqi_engine)) {
-		XUANQI_interactors_libraries_os_print_error @"
-`${PID} ('${PID}') => ???
-"@ ${env:XUANQI_COLOR_MODE}
-		$null = Remove-Variable `
-				-Name _xuanqi_engine `
-				-ErrorAction SilentlyContinue
-		$null = Remove-Variable `
-				-Name _cases_total `
-				-ErrorAction SilentlyContinue
-		$global:LASTEXITCODE = 1
-		return
-	}
-} catch {
-	XUANQI_interactors_libraries_os_print_error @"
-`${PID} ('${PID}') => !!!
-"@ ${env:XUANQI_COLOR_MODE}
-	$null = Remove-Variable `
-			-Name _xuanqi_engine `
-			-ErrorAction SilentlyContinue
-	$null = Remove-Variable `
-			-Name _cases_total `
-			-ErrorAction SilentlyContinue
-	$global:LASTEXITCODE = 1
-	return
-}
-
-function _execute_routers {
+function __scan_routers {
 	param (
 		[string]$___path,
 		[int]$___recursive_depth
@@ -223,34 +192,6 @@ function _execute_routers {
 	)) {
 		$__runtime_item = $__runtime_item.FullName
 
-		## process output metadata
-		### !!! IMPORTANT !!!
-		### This setup all sync-related directories and dependencies. A
-		### router is visible to the monitor from the first scan onward
-		### so no blind window between fork marker creation.
-		${env:XUANQI_OUTPUT_PATH} = $__runtime_item.Substring(
-			(Join-Path -Path ${env:XUANQI_DIRECTORY_BLUEPRINT} `
-				-ChildPath 'routers'
-			).Length
-		).TrimStart('\', '/')
-		${env:XUANQI_OUTPUT_PATH} = ${env:XUANQI_OUTPUT_PATH} `
-			-replace '(?:[\\/])?index\.ps1$', ''
-		${env:XUANQI_OUTPUT_FILEPATH} = Join-Path `
-			-Path ${env:XUANQI_DIRECTORY_PROJECT} `
-			-ChildPath ${env:XUANQI_OUTPUT_PATH}
-		${env:XUANQI_OUTPUT_FILENAME} = Split-Path `
-			-Leaf ${env:XUANQI_OUTPUT_FILEPATH}
-		${env:XUANQI_OUTPUT_DIRECTORY} = Split-Path `
-			-Parent ${env:XUANQI_OUTPUT_FILEPATH}
-		${env:XUANQI_OUTPUT_WORKSPACE} = Join-Path `
-			-Path ${env:XUANQI_DIRECTORY_WORKSPACE} `
-			-ChildPath ${env:XUANQI_OUTPUT_PATH}
-		${env:XUANQI_OUTPUT_STDOUT} = Join-Path `
-			-Path ${env:XUANQI_OUTPUT_WORKSPACE} `
-			-ChildPath 'STDOUT.log'
-		${env:XUANQI_OUTPUT_STDERR} = Join-Path `
-			-Path ${env:XUANQI_OUTPUT_WORKSPACE} `
-			-ChildPath 'STDERR.log'
 
 		## reject common patterns
 		switch -Wildcard -CaseSensitive (
@@ -286,7 +227,7 @@ function _execute_routers {
 			}
 
 			$___spawned += @( `
-				_execute_routers `
+				__scan_routers `
 					$__runtime_item `
 					($___recursive_depth - 1) `
 			)
@@ -334,54 +275,14 @@ ${__runtime_item}
 "@ ${env:XUANQI_COLOR_MODE}
 			$global:LASTEXITCODE = 1
 			return $___spawned
+		} finally {
+			if ($__xuanqi_stream -ne $null) {
+				$__xuanqi_stream.Close()
+			}
 		}
 
-		## all good - execute now
-		try {
-			$null = New-Item -Force `
-				-ItemType Directory `
-				-Path ${env:XUANQI_OUTPUT_WORKSPACE} `
-				-ErrorAction Stop
-		} catch {
-			$null = XUANQI_interactors_libraries_os_print_error @"
-${env:XUANQI_OUTPUT_WORKSPACE}
-	└── => ???
-"@ ${env:XUANQI_COLOR_MODE}
-			$global:LASTEXITCODE = 1
-			return $___spawned
-		}
-
-		try {
-			$___child_pid = Start-Process `
-				-FilePath $_xuanqi_engine `
-				-ArgumentList @(
-					"-NoProfile",
-					"-NonInteractive",
-					"-ExecutionPolicy RemoteSigned",
-					"-File",
-					"`"${__runtime_item}`""
-				) `
-				-WorkingDirectory ${env:XUANQI_DIRECTORY_PWD} `
-				-RedirectStandardOutput ${env:XUANQI_OUTPUT_STDOUT} `
-				-RedirectStandardError ${env:XUANQI_OUTPUT_STDERR} `
-				-NoNewWindow `
-				-PassThru `
-				-ErrorAction Stop
-
-			### cache the handle immediately. Otherwise '.ExitCode'
-			### can be unavailable on PowerShell 5.1 for
-			### fast-exiting routers
-			$null = $___child_pid.Handle
-
-			$___spawned += $___child_pid
-		} catch {
-			$null = XUANQI_interactors_libraries_os_print_error @"
-${__runtime_item}
-	└── => !!!
-"@ ${env:XUANQI_COLOR_MODE}
-			$global:LASTEXITCODE = 1
-			return $___spawned
-		}
+		## all good - output now
+		$___spawned += @($__runtime_item)
 	}
 
 
@@ -391,60 +292,47 @@ ${__runtime_item}
 }
 
 
-$_cases_total = @(
-	_execute_routers `
+$_cases_list = @(
+	__scan_routers `
 		(Join-Path `
 			-Path ${env:XUANQI_DIRECTORY_BLUEPRINT} `
 			-ChildPath "routers\${env:XUANQI_RUNTIME_JOB}"
 		) `
 		${env:XUANQI_MAX_RECURSION}
 )
+$null = Remove-Item `
+		-Path 'Function:\__scan_routers' `
+		-ErrorAction SilentlyContinue
 if ($global:LASTEXITCODE -ne 0) {
-	foreach ($_case in $_cases_total) {
-		try {
-			if (($_case -ne $null) -and (-not $_case.HasExited)) {
-				$_case.Kill()
-				$_case.WaitForExit()
-			}
-		} catch {
-		}
-	}
-
-	$null = Remove-Item `
-			-Path 'Function:\_execute_routers' `
-			-ErrorAction SilentlyContinue
-	$null = Remove-Variable `
-			-Name _case `
-			-ErrorAction SilentlyContinue
-	$null = Remove-Variable `
-			-Name _cases_total `
-			-ErrorAction SilentlyContinue
-	$null = Remove-Variable `
-			-Name _xuanqi_engine `
-			-ErrorAction SilentlyContinue
 	$null = XUANQI_interactors_libraries_os_print_error @"
 ${env:XUANQI_DIRECTORY_BLUEPRINT}\routers\${env:XUANQI_RUNTIME_JOB} => !!!
 	└── => !!!
 "@ ${env:XUANQI_COLOR_MODE}
+
+	$null = Remove-Variable `
+			-Name _case `
+			-ErrorAction SilentlyContinue
+	$null = Remove-Variable `
+			-Name _cases_list `
+			-ErrorAction SilentlyContinue
 	$global:LASTEXITCODE = 1
 	return
 }
-$null = Remove-Item `
-	-Path 'Function:\_execute_routers' `
-	-ErrorAction SilentlyContinue
-$null = Remove-Variable -Name _case -ErrorAction SilentlyContinue
-$null = Remove-Variable -Name _xuanqi_engine -ErrorAction SilentlyContinue
 
 
 
 
 # exit early if nothing to be monitored
-if ($_cases_total.Count -le 0) {
+if ($_cases_list.Count -le 0) {
+	$null = Remove-Variable -Name _cases_list -ErrorAction SilentlyContinue
+
+
+	## output progress status
 	$null = XUANQI_interactors_libraries_os_print_info @"
 --------------------------
-* = 0 (0)/0 | ${env:XUANQI_RUN_WAIT_TIME}s
-X = 0
-O = 0
+*: 0|0|0 (${env:XUANQI_RUN_WAIT_TIME}s)
+X: 0
+O: 0
 --------------------------
 "@ ${env:XUANQI_COLOR_MODE}
 
@@ -459,9 +347,6 @@ O = 0
 			$null = Remove-Variable `
 				-Name _path `
 				-ErrorAction SilentlyContinue
-			$null = Remove-Variable `
-				-Name _cases_total `
-				-ErrorAction SilentlyContinue
 			$global:LASTEXITCODE = 1
 			return
 		}
@@ -470,14 +355,10 @@ O = 0
 ${_path} => !!!
 "@ ${env:XUANQI_COLOR_MODE}
 		$null = Remove-Variable -Name _path -ErrorAction SilentlyContinue
-		$null = Remove-Variable `
-				-Name _cases_total `
-				-ErrorAction SilentlyContinue
 		$global:LASTEXITCODE = 1
 		return
 	}
 	$null = Remove-Variable -Name _path -ErrorAction SilentlyContinue
-	$null = Remove-Variable -Name _cases_total -ErrorAction SilentlyContinue
 
 
 	# report status
@@ -491,41 +372,227 @@ ${_path} => !!!
 
 
 
-# wait for completion
-$_is_completed = $false
+# execute routers list
+function __kill {
+	param (
+		$___process
+	)
+
+	try {
+		if (-not $___process.HasExited) {
+			if ($PSVersionTable.PSVersion.Major -ge 7) {
+				### .NET Core: Kill(entireProcessTree)
+				$___process.Kill($true)
+			} else {
+				### Windows PowerShell 5.1: taskkill /T
+				$null = & "$env:windir\system32\taskkill.exe" `
+					/T `
+					/F `
+					/PID `
+					$___process.Id `
+					2> $null
+			}
+
+			try {
+				$___process.WaitForExit()
+			} catch {
+			}
+		}
+	} catch {
+		## already exited - nothing to do
+	}
+
+	return
+}
+
+
+$_xuanqi_pids = @()
+$_xuanqi_bootstrap = "${env:XUANQI_DIRECTORY_ROOT}\presenters\run\_bootstrap.ps1"
 $_countdown = [int]${env:XUANQI_RUN_WAIT_TIME}
-while ($_countdown -gt 0) {
+$_channel = [int]${env:XUANQI_PARALLEL}
+$_is_completed = $false
+:loop while ($_countdown -gt 0) {
+	## reset sentinel and scan again
 	$_count_total = 0
+	$_cases_pending = 0
 	$_cases_running = 0
 	$_cases_error = 0
 	$_cases_done = 0
 
-	foreach ($_case in $_cases_total) {
-		try {
-			$_count_total += 1
 
-			if (-not $_case.HasExited) {
-				$_cases_running += 1
-				continue
-			}
+	## scan cases list
+	:scan_loop foreach ($__runtime_item in $_cases_list) {
+		## process output metadata
+		### !!! IMPORTANT !!!
+		### This setup all sync-related directories and dependencies. A
+		### router is visible to the monitor from the first scan onward
+		### so no blind window between fork marker creation.
+		${env:XUANQI_OUTPUT_PATH} = $__runtime_item.Substring(
+			(Join-Path -Path ${env:XUANQI_DIRECTORY_BLUEPRINT} `
+				-ChildPath 'routers'
+			).Length
+		).TrimStart('\', '/')
+		${env:XUANQI_OUTPUT_PATH} = ${env:XUANQI_OUTPUT_PATH} `
+			-replace '(?:[\\/])?index\.ps1$', ''
+		${env:XUANQI_OUTPUT_FILEPATH} = Join-Path `
+			-Path ${env:XUANQI_DIRECTORY_PROJECT} `
+			-ChildPath ${env:XUANQI_OUTPUT_PATH}
+		${env:XUANQI_OUTPUT_FILENAME} = Split-Path `
+			-Leaf ${env:XUANQI_OUTPUT_FILEPATH}
+		${env:XUANQI_OUTPUT_DIRECTORY} = Split-Path `
+			-Parent ${env:XUANQI_OUTPUT_FILEPATH}
+		${env:XUANQI_OUTPUT_WORKSPACE} = Join-Path `
+			-Path ${env:XUANQI_DIRECTORY_WORKSPACE} `
+			-ChildPath ${env:XUANQI_OUTPUT_PATH}
+		${env:XUANQI_OUTPUT_STDOUT} = Join-Path `
+			-Path ${env:XUANQI_OUTPUT_WORKSPACE} `
+			-ChildPath 'STDOUT.log'
+		${env:XUANQI_OUTPUT_STDERR} = Join-Path `
+			-Path ${env:XUANQI_OUTPUT_WORKSPACE} `
+			-ChildPath 'STDERR.log'
 
-			$_case.WaitForExit()
-			if ($_case.ExitCode -eq 0) {
+
+		## check current status
+		$_count_total += 1
+		if (
+			Test-Path -PathType Container `
+				-LiteralPath "${env:XUANQI_OUTPUT_WORKSPACE}\xuanqi-sync-running"
+		) {
+			## running
+			if (
+				Test-Path -PathType Container `
+					-LiteralPath "${env:XUANQI_OUTPUT_WORKSPACE}\xuanqi-sync-done"
+			) {
+				$null = Remove-Item -Recurse -Force `
+						-LiteralPath "${env:XUANQI_OUTPUT_WORKSPACE}\xuanqi-sync-running" `
+						-ErrorAction SilentlyContinue
+				$_channel += 1
 				$_cases_done += 1
-			} else {
+			} elseif (
+				Test-Path -PathType Container `
+					-LiteralPath "${env:XUANQI_OUTPUT_WORKSPACE}\xuanqi-sync-error"
+			) {
+				$null = Remove-Item -Recurse -Force `
+						-LiteralPath "${env:XUANQI_OUTPUT_WORKSPACE}\xuanqi-sync-running" `
+						-ErrorAction SilentlyContinue
+				$_channel += 1
 				$_cases_error += 1
+			} else {
+				$_cases_running += 1
 			}
-		} catch {
-			### untrackable process - treat as error
+		} elseif (
+			Test-Path -PathType Container `
+				-LiteralPath "${env:XUANQI_OUTPUT_WORKSPACE}\xuanqi-sync-done"
+		) {
+			## done
+			$_cases_done += 1
+		} elseif (
+			Test-Path -PathType Container `
+				-LiteralPath "${env:XUANQI_OUTPUT_WORKSPACE}\xuanqi-sync-error"
+		) {
+			## error
 			$_cases_error += 1
+		} elseif ($_channel -gt 0) {
+			## waiting for execution
+			$_cases_running += 1
+			$_channel -= 1
+
+			### setup workspace
+			$null = New-Item -ItemType Directory `
+					-Force `
+					-Path ${env:XUANQI_OUTPUT_WORKSPACE} `
+					-ErrorAction SilentlyContinue
+			$null = New-Item -ItemType Directory `
+					-Force `
+					-Path "${env:XUANQI_OUTPUT_WORKSPACE}\xuanqi-sync-running" `
+					-ErrorAction SilentlyContinue
+			if (-not (
+				Test-Path -PathType Container `
+					-LiteralPath "${env:XUANQI_OUTPUT_WORKSPACE}\xuanqi-sync-running"
+			)) {
+				$null = XUANQI_interactors_libraries_os_print_error @"
+${env:XUANQI_OUTPUT_WORKSPACE}\xuanqi-sync-running
+	└── => !!!
+"@ ${env:XUANQI_COLOR_MODE}
+
+				foreach ($___process in $_xuanqi_pids) {
+					__kill $___process
+				}
+
+				$null = Remove-Variable -Name ___process `
+						-ErrorAction SilentlyContinue
+				$null = Remove-Variable -Name __runtime_item `
+						-ErrorAction SilentlyContinue
+				$null = Remove-Variable -Name _count_total `
+						-ErrorAction SilentlyContinue
+				$null = Remove-Variable -Name _cases_running `
+						-ErrorAction SilentlyContinue
+				$null = Remove-Variable -Name _cases_pending `
+						-ErrorAction SilentlyContinue
+				$null = Remove-Variable -Name _cases_error `
+						-ErrorAction SilentlyContinue
+				$null = Remove-Variable -Name _cases_done `
+						-ErrorAction SilentlyContinue
+				$null = Remove-Variable -Name _channel `
+						-ErrorAction SilentlyContinue
+				$null = Remove-Variable -Name _countdown `
+						-ErrorAction SilentlyContinue
+				$null = Remove-Variable -Name _is_completed `
+						-ErrorAction SilentlyContinue
+				$null = Remove-Variable -Name _xuanqi_bootstrap `
+						-ErrorAction SilentlyContinue
+				$null = Remove-Variable -Name _xuanqi_pids `
+						-ErrorAction SilentlyContinue
+				$null = Remove-Item -Path 'Function:\__kill' `
+						-ErrorAction SilentlyContinue
+				$global:LASTEXITCODE = 1
+				return
+			}
+
+			### !!! IMPORTANT !!!
+			### PowerShell has no signal trap and 'finally' cannot
+			### capture 'exit N' codes. Therefore, the router is
+			### executed by a separate 'bootstrap.ps1' executor
+			### process, which mirrors the POSIX '( subshell ) &' +
+			### EXIT trap combo:
+			###   1. spawn a sacrificial pwsh child that dot-sources
+			###      the router and 'exit's the router's code.
+			###   2. the bootstrap reads the code and mkdirs the
+			###      done/error marker - in ALL end methods.
+			###
+			### 'Start-Process' does NOT quote ArgumentList elements
+			### so every path argument is wrapped in embedded
+			### quotes.
+			$_xuanqi_pids += @( Start-Process `
+				-FilePath (Get-Process -Id $PID).Path `
+				-ArgumentList @(
+					"-NoProfile",
+					"-NonInteractive",
+					"-ExecutionPolicy RemoteSigned",
+					"-File `"${_xuanqi_bootstrap}`"",
+					"-RouterPath `"${__runtime_item}`"",
+					"-OutputStdout `"${env:XUANQI_OUTPUT_STDOUT}`"",
+					"-OutputStderr `"${env:XUANQI_OUTPUT_STDERR}`"",
+					"-SyncWorkspace `"${env:XUANQI_OUTPUT_WORKSPACE}`""
+				) `
+				-PassThru `
+				-NoNewWindow `
+				-WorkingDirectory ${env:XUANQI_DIRECTORY_PWD}
+			)
+		} else {
+			## no available channel for execution - skip
+			$_cases_pending += 1
 		}
 	}
+	$null = Remove-Variable `
+			-Name __runtime_item `
+			-ErrorAction SilentlyContinue
 
 
 	## output progress status
 	XUANQI_interactors_libraries_os_print_info @"
 --------------------------
-*: ${_cases_running} (${_count_total})/$($_cases_total.Count) | ${_countdown}s
+*: ${_cases_running}|${_cases_pending}|${_count_total} (${_countdown}s)
 X: ${_cases_error}
 O: ${_cases_done}
 --------------------------
@@ -535,98 +602,154 @@ O: ${_cases_done}
 	## reduce countdown timer
 	$_countdown -= 1
 
+
 	## handles currently running state
 	if (
-		($_cases_total.Count -le 0) -or
 		($_cases_running -gt 0) -or
-		($_count_total -ne $_cases_total.Count)
+		($_cases_pending -gt 0) -or
+		($_count_total -le 0)
 	) {
 		$null = Start-Sleep -Seconds 1
-		continue
+		continue loop
 	}
+
 
 	## verdict for completion
 	if (
-		(($_cases_error + $_cases_done - $_cases_total.Count) -ne 0) -or
+		(($_cases_error + $_cases_done - $_count_total) -ne 0) -or
 		($_cases_error -gt 0)
 	) {
 		### completed but with error
-		$null = Remove-Variable -Name _countdown `
+		foreach ($___process in $_xuanqi_pids) {
+			__kill $___process
+		}
+
+		$null = Remove-Variable -Name ___process `
 					-ErrorAction SilentlyContinue
 		$null = Remove-Variable -Name _count_total `
 					-ErrorAction SilentlyContinue
 		$null = Remove-Variable -Name _cases_running `
 					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _cases_pending `
+					-ErrorAction SilentlyContinue
 		$null = Remove-Variable -Name _cases_error `
 					-ErrorAction SilentlyContinue
 		$null = Remove-Variable -Name _cases_done `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _channel `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _countdown `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _is_completed `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _xuanqi_bootstrap `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _xuanqi_pids `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Item -Path 'Function:\__kill' `
 					-ErrorAction SilentlyContinue
 		$global:LASTEXITCODE = 1
 		return
 	} elseif (
 		($_cases_error -eq 0) -and
-		($_cases_done -eq $_cases_total.Count)
+		($_cases_done -eq $_count_total)
 	) {
 		### completed with no error
 		$_is_completed = $true
 
-		break
-	} else {
-		### fallback - implementation error
-		$null = Remove-Variable -Name _countdown `
+		foreach ($___process in $_xuanqi_pids) {
+			__kill $___process
+		}
+
+		$null = Remove-Variable -Name ___process `
 					-ErrorAction SilentlyContinue
 		$null = Remove-Variable -Name _count_total `
 					-ErrorAction SilentlyContinue
 		$null = Remove-Variable -Name _cases_running `
 					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _cases_pending `
+					-ErrorAction SilentlyContinue
 		$null = Remove-Variable -Name _cases_error `
 					-ErrorAction SilentlyContinue
 		$null = Remove-Variable -Name _cases_done `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _channel `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _countdown `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _xuanqi_bootstrap `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _xuanqi_pids `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Item -Path 'Function:\__kill' `
+					-ErrorAction SilentlyContinue
+		break loop
+	} else {
+		### fallback - implementation error
+		foreach ($___process in $_xuanqi_pids) {
+			__kill $___process
+		}
+
+		$null = Remove-Variable -Name ___process `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _count_total `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _cases_running `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _cases_pending `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _cases_error `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _cases_done `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _channel `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _countdown `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _is_completed `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _xuanqi_bootstrap `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Variable -Name _xuanqi_pids `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Item -Path 'Function:\__kill' `
 					-ErrorAction SilentlyContinue
 		$global:LASTEXITCODE = 1
 		return
 	}
 }
-$null = Remove-Variable -Name _countdown -ErrorAction SilentlyContinue
-$null = Remove-Variable -Name _count_total -ErrorAction SilentlyContinue
-$null = Remove-Variable -Name _cases_running -ErrorAction SilentlyContinue
-$null = Remove-Variable -Name _cases_error -ErrorAction SilentlyContinue
-$null = Remove-Variable -Name _cases_done -ErrorAction SilentlyContinue
 
 
 if ($_is_completed -ne $true) {
 	# hit timeout
-	foreach ($_case in $_cases_total) {
-		try {
-			if (($_case -ne $null) -and (-not $_case.HasExited)) {
-				$_case.Kill()
-			}
-		} catch {
-		}
-	}
-
-	foreach ($_case in $_cases_total) {
-		try {
-			if ($_case -ne $null) {
-				$_case.WaitForExit()
-			}
-		} catch {
-		}
+	foreach ($___process in $_xuanqi_pids) {
+		__kill $___process
 	}
 
 	XUANQI_interactors_libraries_os_print_error @"
 `${env:XUANQI_RUN_WAIT_TIME} (${env:XUANQI_RUN_WAIT_TIME}) => !!!
 "@ ${env:XUANQI_COLOR_MODE}
 
-	$null = Remove-Variable -Name _is_completed -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name ___process -ErrorAction SilentlyContinue
 	$null = Remove-Variable -Name _case -ErrorAction SilentlyContinue
-	$null = Remove-Variable -Name _cases_total -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _count_total -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _cases_running -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _cases_pending -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _cases_error -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _cases_done -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _channel -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _countdown -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _is_completed -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _xuanqi_bootstrap -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _xuanqi_pids -ErrorAction SilentlyContinue
+	$null = Remove-Item -Path 'Function:\__kill' -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _cases_list -ErrorAction SilentlyContinue
 	$global:LASTEXITCODE = 1
 	return
 }
 $null = Remove-Variable -Name _is_completed -ErrorAction SilentlyContinue
 $null = Remove-Variable -Name _case -ErrorAction SilentlyContinue
-$null = Remove-Variable -Name _cases_total -ErrorAction SilentlyContinue
+$null = Remove-Variable -Name _cases_list -ErrorAction SilentlyContinue
 
 
 

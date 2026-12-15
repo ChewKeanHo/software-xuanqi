@@ -1,0 +1,52 @@
+# Copyright 2026 The (Holloway) Chew, Kean Ho's XuanQi Project Team (https://doi.org/10.5281/zenodo.24331455)
+#
+# The above unified aliases have one or more actual legal entities listed
+# outside of this document: (1) 'CREATORS.txt' or 'AUTHORS.txt'; and
+# (2) 'CONTRIBUTORS.txt'. They are located usually placed next to this document
+# in their respective project repository. Please refer to them for compiling the
+# complete list accordingly.
+#
+#
+# Zero-Clause BSD
+# ===============
+#
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose with or without fee is hereby granted.
+#
+# THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+# REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+# AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+# INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+# LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+# OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+# PERFORMANCE OF THIS SOFTWARE.
+_________________________________________________________________________
+
+$ chewkeanho-xuanqi help config XUANQI_PARALLEL
+_________________________________________________________________________
+
+'XUANQI_PARALLEL'
+
+This variable specifies the currently running application's parallel
+processors' maximum count. This is for preventing a run job from scheduling
+too many tasks beyond hardware capabilities (e.g. '10000' tasks for a
+'2' core Central Processing Unit (CPU) at a time).
+
+The value varies depending on the available hardware and operating system.
+More advanced hardware with more CPUs available means higher value. The
+recommended calculations would be the maximum number of the available CPU.
+Setting the value to '1' effectively turns a multi-processing hardware into
+a single serialized processor. Invalid values (e.g. '0' or '-5') will
+cause XuanQi to raise an error. Leaving it empty or unset will let XuanQi
+autodetermine from the operating system.
+
+This variable is configurable via the following channels, in priority,
+fallback pattern:
+
+1. Direct declaration
+	XUANQI_PARALLEL=8 chewkeanho-xuanqi run [JOB]
+2. Configuration file when available
+	${XUANQI_DIRECTORY_BLUEPRINT}/configs/xuanqi/XUANQI_PARALLEL.conf
+3. Default value
+	* algorithmically determined from operating system. Otherwise:
+	* '1' (hardcoded fallback)

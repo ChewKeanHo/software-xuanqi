@@ -188,6 +188,7 @@ $__xuanqi_lang = ${env:XUANQI_LANG}
 $__xuanqi_color = ${env:XUANQI_COLOR_MODE}
 $__xuanqi_max_recursion = ${env:XUANQI_MAX_RECURSION}
 $__xuanqi_run_wait_time = ${env:XUANQI_RUN_WAIT_TIME}
+$__xuanqi_parallel = ${env:XUANQI_PARALLEL}
 
 
 
@@ -215,6 +216,7 @@ __xuanqi_lang
 __xuanqi_color
 __xuanqi_max_recursion
 __xuanqi_run_wait_time
+__xuanqi_parallel
 "@
 if ($global:LASTEXITCODE -ne 0) {
 	$null = Write-Host @"
@@ -224,6 +226,9 @@ E: └── => !!!
 "@
 	$null = Remove-Variable `
 		-Name __error `
+		-ErrorAction SilentlyContinue
+	$null = Remove-Variable `
+		-Name __xuanqi_parallel `
 		-ErrorAction SilentlyContinue
 	$null = Remove-Variable `
 		-Name __xuanqi_run_wait_time `
@@ -271,6 +276,14 @@ if (-not [string]::IsNullOrEmpty($__xuanqi_run_wait_time)) {
 }
 $null = Remove-Variable `
 	-Name __xuanqi_run_wait_time `
+	-ErrorAction SilentlyContinue
+
+
+if (-not [string]::IsNullOrEmpty($__xuanqi_parallel)) {
+	${env:XUANQI_PARALLEL} = $__xuanqi_parallel
+}
+$null = Remove-Variable `
+	-Name __xuanqi_parallel `
 	-ErrorAction SilentlyContinue
 
 
@@ -362,6 +375,35 @@ switch -CaseSensitive ("${env:XUANQI_RUN_WAIT_TIME}") {
 	if (${env:XUANQI_RUN_WAIT_TIME} -le 0) {
 		$null = XUANQI_interactors_libraries_os_print_error @"
 `${env:XUANQI_RUN_WAIT_TIME} ('${env:XUANQI_RUN_WAIT_TIME}') => ???
+"@ ${env:XUANQI_COLOR_MODE}
+		$global:LASTEXITCODE = 1
+		return
+	}
+}}
+
+
+
+
+# congfigure parallelism limit
+switch -CaseSensitive ("${env:XUANQI_PARALLEL}") {
+"" {
+	## TODO later: develop an interactors function that source the host CPU
+	## count instead of hardcoded to 1
+	${env:XUANQI_PARALLEL} = 1
+} default {
+	$null = XUANQI_interactors_libraries_numbers_is_positive `
+			${env:XUANQI_PARALLEL}
+	if ($global:LASTEXITCODE -ne 0) {
+		$null = XUANQI_interactors_libraries_os_print_error @"
+`${env:XUANQI_PARALLEL} ('${env:XUANQI_PARALLEL}') => ???
+"@ ${env:XUANQI_COLOR_MODE}
+		$global:LASTEXITCODE = 1
+		return
+	}
+
+	if (${env:XUANQI_PARALLEL} -le 0) {
+		$null = XUANQI_interactors_libraries_os_print_error @"
+`${env:XUANQI_PARALLEL} ('${env:XUANQI_PARALLEL}') => ???
 "@ ${env:XUANQI_COLOR_MODE}
 		$global:LASTEXITCODE = 1
 		return
