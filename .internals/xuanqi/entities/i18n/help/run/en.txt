@@ -33,8 +33,8 @@ This command executes a given [JOB] available inside the
 The relative directory pathing defines the output pathing
 ($XUANQI_OUTPUT_PATH), with its leaf segment ($XUANQI_OUTPUT_FILENAME)
 and its parent directory ($XUANQI_OUTPUT_DIRECTORY). Each effective
-directory **MUST** have both 'start.sh' and 'start.ps1' available to
-execute. They are known as 'router files'.
+directory **MUST** have both 'start.sh' and 'start.ps1' available inside
+it in-tandem readily for execution. They are known as 'router files'.
 
 Router filenames with the following conditions are ignored:
 
@@ -57,8 +57,8 @@ let the router files do their respective jobs.
 
 EXECUTION CONTROL VARIABLES
 
-Each routers should be able to see and operate with the following
-runtime variables:
+Each routers should be able to see and operate with the following runtime
+variables:
 
 * XUANQI_OUTPUT_PATH
 * XUANQI_OUTPUT_FILEPATH
@@ -68,15 +68,14 @@ runtime variables:
 * XUANQI_OUTPUT_STDOUT
 * XUANQI_OUTPUT_STDERR
 
-For performance reliability, This API is governed by to limiter
-variables:
+For performance reliability, This API is governed by to limiter variables:
 
 * XUANQI_RUN_WAIT_TIME - limits wait time before bailing as error.
 * XUANQI_MAX_RECURSION - limits depth level.
 * XUANQI_PARALLEL      - limits rate of parallel processor.
 
-To avoid confusion, use '$ chewkeanho-xuanqi help config [NAME]'
-command to learn more.
+To avoid confusion, use '$ chewkeanho-xuanqi help config [NAME]' command
+to learn more.
 
 
 EXECUTION SEQUENCES
@@ -96,8 +95,8 @@ only run when no error is occurred for facilitating debugging efforts.
 
 Both 'start_up' and 'clean_up' are dot-sourced. Hence, you are responsible
 for not distrupting XuanQi operation sequences (e.g. using 'exit' will
-terminate the entire XuanQi executions). In any case, for responding back
-to XuanQi parent execution:
+terminate the entire XuanQi's parent execution). In any case, for
+responding back to XuanQi's parent execution:
 	* POSIX Shell
 		1: return [EXIT_CODE]
 	* PowerShell
@@ -112,11 +111,13 @@ responding back to XuanQi parent execution:
 		1: return [EXIT_CODE]
 	* PowerShell
 		1. exit [EXIT_CODE]
-Also, POSIX Shell does not have any parallelism feature. Hence, XuanQi did
-it by using the 'mkdir -p' directory workaround inside
-${XUANQI_OUTPUT_WORKSPACE} directory. This is mainly because 'mkdir -p' is
-atomic in nature. Therefore, **DO NOT** mess with the following sync flag
-directories:
+
+[EXIT_CODE] equals to '0' means successful or ok. Anything else are errors.
+
+POSIX Shell does not have any parallelism feature. Hence, XuanQi did it by
+using the 'mkdir -p' directory workaround inside ${XUANQI_OUTPUT_WORKSPACE}
+directory. This is mainly because 'mkdir -p' is atomic in nature. Therefore,
+**DO NOT** mess with the following sync flag directories:
 	* '${XUANQI_OUTPUT_WORKSPACE}/xuanqi-sync-done'
 	* '${XUANQI_OUTPUT_WORKSPACE}/xuanqi-sync-running'
 	* '${XUANQI_OUTPUT_WORKSPACE}/xuanqi-sync-error'
@@ -147,3 +148,20 @@ Legends:
 For checking XuanQi's user experiences' test results, we decided to retain
 the vertical logging format (latest at below) for maintaining clean
 terminal compatibility and file logging purposes.
+
+
+EXECUTION GRACEFUL SHUTDOWN
+
+XuanQi has built-in graceful shutdown when manually interrupted (e.g.
+CTRL+C) or triggered by other kill signals for both POSIX Shell and
+PowerShell.
+
+For PowerShell, only version 7 and above supports such graceful shutdown.
+
+The shutdown is mainly for killing all the sub-processes when the kill
+signal arrives at parent level. This is to prevent any left over zombie
+processes.
+
+Each actively running router file will also receive a kill signal from
+the parent execution. In this case, it is your duty to handle such signal
+gracefully.

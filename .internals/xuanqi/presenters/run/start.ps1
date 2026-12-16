@@ -86,30 +86,180 @@ $null = Remove-Variable -Name _path -ErrorAction SilentlyContinue
 
 
 
+# setup graceful shutdown
+$_xuanqi_pids = @()
+
+
+function __kill {
+	param (
+		$___process
+	)
+
+	try {
+		if (-not $___process.HasExited) {
+			if ($PSVersionTable.PSVersion.Major -ge 7) {
+				### .NET Core: Kill(entireProcessTree)
+				$___process.Kill($true)
+			} else {
+				### Windows PowerShell 5.1: taskkill /T
+				$null = & "$env:windir\system32\taskkill.exe" `
+					/T `
+					/F `
+					/PID `
+					$___process.Id `
+					2> $null
+			}
+
+			try {
+				$___process.WaitForExit()
+			} catch {
+			}
+		}
+	} catch {
+		## already exited - nothing to do
+	}
+
+	return
+}
+
+
+trap {
+	## execute
+	### announce before any potentially slow step
+	$null = Write-Host "`r"
+	$null = XUANQI_interactors_libraries_os_print_error @"
+↓↓↓ ('INT')...
+"@ "${env:XUANQI_COLOR_MODE}"
+
+	### signal and wait for any existing pids to end
+	foreach ($___process in $_xuanqi_pids) {
+		__kill $___process
+	}
+
+	### clean up variables
+	$null = Remove-Variable -Name ___process -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _case -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _count_total -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _cases_running -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _cases_pending -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _cases_error -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _cases_done -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _channel -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _countdown -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _is_completed -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _xuanqi_bootstrap -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _xuanqi_pids -ErrorAction SilentlyContinue
+	$null = Remove-Item -Path 'Function:\__kill' -ErrorAction SilentlyContinue
+	$null = Remove-Item -Path 'Function:\__scan_router' -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _cases_list -ErrorAction SilentlyContinue
+
+
+	## report status
+	$global:LASTEXITCODE = 1
+	return
+}
+
+
+# bridge OS signals into the shutdown contract
+# !!! IMPORTANT !!!
+# The 'trap' above only catches PowerShell terminating errors (see:
+# about_Trap). Actual INT/TERM/HUP never reach it (INT kills the engine
+# silently rc=0; TERM/HUP die by default action with the children
+# orphaned). POSIX signals therefore enter through this compiled .NET
+# hook instead (Unix, pwsh 7+), which replicates the trap's contract:
+# announce, kill every tracked child tree, and exit with the 128+n code.
+# A script block cannot run on the signal thread (no Runspace there), so
+# this bridge is necessarily C# and duplicates the trap's kill loop - the
+# price for signal coverage.
+$__xuanqi_signal_source = @"
+using System;
+using System.Runtime.InteropServices;
+
+namespace XuanqiRuntime
+{
+	public static class Signal
+	{
+		public static System.Diagnostics.Process[] Procs =
+			new System.Diagnostics.Process[0];
+
+		public static void Track(System.Diagnostics.Process p)
+		{
+			var n = new System.Diagnostics.Process[Procs.Length + 1];
+			Procs.CopyTo(n, 0);
+			n[Procs.Length] = p;
+			Procs = n;
+		}
+
+		public static void Register()
+		{
+			PosixSignalRegistration.Create(PosixSignal.SIGHUP, (ctx) => {
+				Halt(129, "HUP");
+			});
+			PosixSignalRegistration.Create(PosixSignal.SIGTERM, (ctx) => {
+				Halt(143, "TERM");
+			});
+			PosixSignalRegistration.Create(PosixSignal.SIGINT, (ctx) => {
+				ctx.Cancel = true;
+				Halt(130, "INT");
+			});
+		}
+
+		static void Halt(int code, string name)
+		{
+			Console.Error.Write("\r");
+			Console.Error.WriteLine("E: ↓↓↓ ('" + name + "')...");
+			Console.Error.Flush();
+			foreach (var p in Procs) {
+				try { p.Kill(true); } catch {}
+			}
+			Environment.Exit(code);
+		}
+	}
+}
+"@
+if ($PSVersionTable.PSVersion.Major -ge 7 -and $IsWindows -ne $true) {
+	$null = Add-Type `
+		-TypeDefinition $__xuanqi_signal_source `
+		-Language CSharp
+	[XuanqiRuntime.Signal]::Register()
+}
+$null = Remove-Variable -Name __xuanqi_signal_source -ErrorAction SilentlyContinue
+
+
+
+
 # setup workspace directory
 switch -Regex -CaseSensitive (${env:XUANQI_DIRECTORY_WORKSPACE}) {
 '^\z' {
 	XUANQI_interactors_libraries_os_print_error @"
 `${env:XUANQI_DIRECTORY_WORKSPACE} ('${env:XUANQI_DIRECTORY_WORKSPACE}') => !!!
 "@ ${env:XUANQI_COLOR_MODE}
+	$null = Remove-Variable -Name _xuanqi_pids -ErrorAction SilentlyContinue
+	$null = Remove-Item -Path 'Function:\__kill' -ErrorAction SilentlyContinue
 	$global:LASTEXITCODE = 1
 	return
 } '^/$' {
 	XUANQI_interactors_libraries_os_print_error @"
 `${env:XUANQI_DIRECTORY_WORKSPACE} ('${env:XUANQI_DIRECTORY_WORKSPACE}') => !!!
 "@ ${env:XUANQI_COLOR_MODE}
+	$null = Remove-Variable -Name _xuanqi_pids -ErrorAction SilentlyContinue
+	$null = Remove-Item -Path 'Function:\__kill' -ErrorAction SilentlyContinue
 	$global:LASTEXITCODE = 1
 	return
 } '^\\$' {
 	XUANQI_interactors_libraries_os_print_error @"
 `${env:XUANQI_DIRECTORY_WORKSPACE} ('${env:XUANQI_DIRECTORY_WORKSPACE}') => !!!
 "@ ${env:XUANQI_COLOR_MODE}
+	$null = Remove-Variable -Name _xuanqi_pids -ErrorAction SilentlyContinue
+	$null = Remove-Item -Path 'Function:\__kill' -ErrorAction SilentlyContinue
 	$global:LASTEXITCODE = 1
 	return
 } '^[A-Za-z]:\\?$' {
 	XUANQI_interactors_libraries_os_print_error @"
 `${env:XUANQI_DIRECTORY_WORKSPACE} ('${env:XUANQI_DIRECTORY_WORKSPACE}') => !!!
 "@ ${env:XUANQI_COLOR_MODE}
+	$null = Remove-Variable -Name _xuanqi_pids -ErrorAction SilentlyContinue
+	$null = Remove-Item -Path 'Function:\__kill' -ErrorAction SilentlyContinue
 	$global:LASTEXITCODE = 1
 	return
 } default {
@@ -128,6 +278,10 @@ switch -Regex -CaseSensitive (${env:XUANQI_DIRECTORY_WORKSPACE}) {
 		XUANQI_interactors_libraries_os_print_error @"
 `${env:XUANQI_DIRECTORY_WORKSPACE} ('${env:XUANQI_DIRECTORY_WORKSPACE}') => !!!
 "@ ${env:XUANQI_COLOR_MODE}
+		$null = Remove-Variable -Name _xuanqi_pids `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Item -Path 'Function:\__kill' `
+					-ErrorAction SilentlyContinue
 		$global:LASTEXITCODE = 1
 		return
 	}
@@ -140,6 +294,10 @@ switch -Regex -CaseSensitive (${env:XUANQI_DIRECTORY_WORKSPACE}) {
 		XUANQI_interactors_libraries_os_print_error @"
 `${env:XUANQI_DIRECTORY_WORKSPACE} ('${env:XUANQI_DIRECTORY_WORKSPACE}') => !!!
 "@ ${env:XUANQI_COLOR_MODE}
+		$null = Remove-Variable -Name _xuanqi_pids `
+					-ErrorAction SilentlyContinue
+		$null = Remove-Item -Path 'Function:\__kill' `
+					-ErrorAction SilentlyContinue
 		$global:LASTEXITCODE = 1
 		return
 	}
@@ -158,6 +316,12 @@ try {
 		$null = Remove-Variable `
 			-Name _path `
 			-ErrorAction SilentlyContinue
+		$null = Remove-Variable `
+			-Name _xuanqi_pids `
+			-ErrorAction SilentlyContinue
+		$null = Remove-Item `
+			-Path 'Function:\__kill' `
+			-ErrorAction SilentlyContinue
 		$global:LASTEXITCODE = 1
 		return
 	}
@@ -166,6 +330,8 @@ try {
 ${_path} => !!!
 "@ ${env:XUANQI_COLOR_MODE}
 	$null = Remove-Variable -Name _path -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _xuanqi_pids -ErrorAction SilentlyContinue
+	$null = Remove-Item -Path 'Function:\__kill' -ErrorAction SilentlyContinue
 	$global:LASTEXITCODE = 1
 	return
 }
@@ -315,6 +481,12 @@ ${env:XUANQI_DIRECTORY_BLUEPRINT}\routers\${env:XUANQI_RUNTIME_JOB} => !!!
 	$null = Remove-Variable `
 			-Name _cases_list `
 			-ErrorAction SilentlyContinue
+	$null = Remove-Variable `
+			-Name _xuanqi_pids `
+			-ErrorAction SilentlyContinue
+	$null = Remove-Item `
+			-Path 'Function:\__kill' `
+			-ErrorAction SilentlyContinue
 	$global:LASTEXITCODE = 1
 	return
 }
@@ -347,6 +519,12 @@ O: 0
 			$null = Remove-Variable `
 				-Name _path `
 				-ErrorAction SilentlyContinue
+			$null = Remove-Variable `
+				-Name _xuanqi_pids `
+				-ErrorAction SilentlyContinue
+			$null = Remove-Item `
+				-Path 'Function:\__kill' `
+				-ErrorAction SilentlyContinue
 			$global:LASTEXITCODE = 1
 			return
 		}
@@ -354,11 +532,21 @@ O: 0
 		XUANQI_interactors_libraries_os_print_error @"
 ${_path} => !!!
 "@ ${env:XUANQI_COLOR_MODE}
-		$null = Remove-Variable -Name _path -ErrorAction SilentlyContinue
+		$null = Remove-Variable `
+			-Name _path `
+			-ErrorAction SilentlyContinue
+		$null = Remove-Variable `
+			-Name _xuanqi_pids `
+			-ErrorAction SilentlyContinue
+		$null = Remove-Item `
+			-Path 'Function:\__kill' `
+			-ErrorAction SilentlyContinue
 		$global:LASTEXITCODE = 1
 		return
 	}
 	$null = Remove-Variable -Name _path -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _xuanqi_pids -ErrorAction SilentlyContinue
+	$null = Remove-Item -Path 'Function:\__kill' -ErrorAction SilentlyContinue
 
 
 	# report status
@@ -373,39 +561,6 @@ ${_path} => !!!
 
 
 # execute routers list
-function __kill {
-	param (
-		$___process
-	)
-
-	try {
-		if (-not $___process.HasExited) {
-			if ($PSVersionTable.PSVersion.Major -ge 7) {
-				### .NET Core: Kill(entireProcessTree)
-				$___process.Kill($true)
-			} else {
-				### Windows PowerShell 5.1: taskkill /T
-				$null = & "$env:windir\system32\taskkill.exe" `
-					/T `
-					/F `
-					/PID `
-					$___process.Id `
-					2> $null
-			}
-
-			try {
-				$___process.WaitForExit()
-			} catch {
-			}
-		}
-	} catch {
-		## already exited - nothing to do
-	}
-
-	return
-}
-
-
 $_xuanqi_pids = @()
 $_xuanqi_bootstrap = "${env:XUANQI_DIRECTORY_ROOT}\presenters\run\_bootstrap.ps1"
 $_countdown = [int]${env:XUANQI_RUN_WAIT_TIME}
@@ -563,7 +718,7 @@ ${env:XUANQI_OUTPUT_WORKSPACE}\xuanqi-sync-running
 			### 'Start-Process' does NOT quote ArgumentList elements
 			### so every path argument is wrapped in embedded
 			### quotes.
-			$_xuanqi_pids += @( Start-Process `
+			$___xuanqi_process = Start-Process `
 				-FilePath (Get-Process -Id $PID).Path `
 				-ArgumentList @(
 					"-NoProfile",
@@ -578,7 +733,14 @@ ${env:XUANQI_OUTPUT_WORKSPACE}\xuanqi-sync-running
 				-PassThru `
 				-NoNewWindow `
 				-WorkingDirectory ${env:XUANQI_DIRECTORY_PWD}
-			)
+
+			$_xuanqi_pids += @($___xuanqi_process)
+			if ('XuanqiRuntime.Signal' -as [type]) {
+				$null = [XuanqiRuntime.Signal]::Track($___xuanqi_process)
+			}
+			$null = Remove-Variable `
+				-Name ___xuanqi_process `
+				-ErrorAction SilentlyContinue
 		} else {
 			## no available channel for execution - skip
 			$_cases_pending += 1
@@ -764,6 +926,12 @@ try {
 		$null = Remove-Variable `
 			-Name _path `
 			-ErrorAction SilentlyContinue
+		$null = Remove-Variable `
+			-Name _xuanqi_pids `
+			-ErrorAction SilentlyContinue
+		$null = Remove-Item `
+			-Path 'Function:\__kill' `
+			-ErrorAction SilentlyContinue
 		$global:LASTEXITCODE = 1
 		return
 	}
@@ -772,10 +940,14 @@ try {
 ${_path} => !!!
 "@ ${env:XUANQI_COLOR_MODE}
 	$null = Remove-Variable -Name _path -ErrorAction SilentlyContinue
+	$null = Remove-Variable -Name _xuanqi_pids -ErrorAction SilentlyContinue
+	$null = Remove-Item -Path 'Function:\__kill' -ErrorAction SilentlyContinue
 	$global:LASTEXITCODE = 1
 	return
 }
 $null = Remove-Variable -Name _path -ErrorAction SilentlyContinue
+$null = Remove-Variable -Name _xuanqi_pids -ErrorAction SilentlyContinue
+$null = Remove-Item -Path 'Function:\__kill' -ErrorAction SilentlyContinue
 
 
 

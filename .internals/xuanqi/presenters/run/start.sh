@@ -78,6 +78,52 @@ done
 
 
 
+# setup graceful shutdown
+_xuanqi_graceful_shutdown() {
+	#___signal_name="$1"
+	#___signal_code="$2"
+
+
+	## execute
+	### ignore further signals since shutdown is already on-going
+	trap '' HUP INT TERM
+
+	### announce before any potentially slow step
+	1>&2 printf -- "\r"
+	XUANQI_interactors_libraries_os_print_error "\
+↓↓↓ ('${1:-}')...
+" "$XUANQI_COLOR_MODE"
+
+	### signal and wait for any existing pids to end
+	if [ ! "$_xuanqi_pids" = "" ]; then
+		kill $_xuanqi_pids > /dev/null 2> /dev/null
+		wait $_xuanqi_pids > /dev/null 2> /dev/null
+	fi
+
+	### clean up variables
+	unset _count_total \
+		_cases_running \
+		_cases_pending \
+		_cases_error \
+		_cases_done \
+		_channel \
+		_countdown \
+		_xuanqi_pids \
+		_is_completed \
+		_cases_list
+	unset -f __scan_router
+
+
+	## report status
+	return "${2:-1}"
+}
+trap '_xuanqi_graceful_shutdown HUP 129; return $?' HUP
+trap '_xuanqi_graceful_shutdown INT 130; return $?' INT
+trap '_xuanqi_graceful_shutdown TERM 143; return $?' TERM
+
+
+
+
 # setup workspace directory
 case "$XUANQI_DIRECTORY_WORKSPACE" in
 ""|"/")
