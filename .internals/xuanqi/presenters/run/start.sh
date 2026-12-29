@@ -392,7 +392,7 @@ ${XUANQI_OUTPUT_WORKSPACE}/xuanqi-sync-running
 			### mechanism. Fortunately, 'mkdir' is atomic.
 			### Therefore, we workaround it using 'mkdir -p'
 			### directory as sync signal.
-			({
+			(
 				### a router may end via all kinds of method
 				### (e.g. 'return' or 'exit'). Trap works better
 				### here.
@@ -414,7 +414,7 @@ exit "$___xuanqi_exit_code"' EXIT
 					> "$XUANQI_OUTPUT_STDOUT" \
 					2> "$XUANQI_OUTPUT_STDERR"
 				exit $?
-			}) &
+			) &
 
 			_xuanqi_pids="${_xuanqi_pids} $!"
 		else
